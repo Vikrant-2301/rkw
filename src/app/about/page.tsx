@@ -76,7 +76,6 @@ const aboutJsonLd = {
 };
 
 const UNIT_HOURS = '10:00 AM – 8:30 PM';
-const COMING_SOON = /karawal|maujpur|moj\s?pur/i;
 
 const principles = [
   {
@@ -101,8 +100,7 @@ const principles = [
 
 export default function AboutPage() {
   const stores = SITE_CONFIG.stores as unknown as { name: string; area: string }[];
-  const soonCount = stores.filter((s) => COMING_SOON.test(`${s.name} ${s.area}`)).length;
-  const openCount = stores.length - soonCount;
+  const openCount = stores.length;
   const years = new Date().getFullYear() - 1981;
 
   const stats = [
@@ -408,10 +406,10 @@ export default function AboutPage() {
               <div className="flex justify-between items-center gap-4">
                 <div>
                   <p className="font-serif text-xl sm:text-2xl font-bold">
-                    {openCount} Units open{soonCount > 0 ? '.' : ''}
+                    {openCount} Units open
                   </p>
                   <p className="text-sm text-[#5A5248] mt-1">
-                    {soonCount > 0 ? `${soonCount} more opening soon across Delhi NCR.` : 'Across Delhi NCR.'}
+                    Across Delhi NCR.
                   </p>
                 </div>
                 <Link

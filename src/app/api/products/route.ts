@@ -34,15 +34,33 @@ export async function GET() {
     }
 
     if (Array.isArray(dbProducts) && dbProducts.length > 0) {
+      // Sync any newly added products from PRODUCTS array into database
+      const existingIds = new Set(dbProducts.map(p => p.id));
+      const missingProducts = PRODUCTS.filter(p => !existingIds.has(p.id));
+      if (missingProducts.length > 0) {
+        console.log(`Syncing ${missingProducts.length} new products into database...`);
+        await productsCol.insertMany(
+          missingProducts.map(p => ({
+            ...p,
+            updatedAt: new Date(),
+          }))
+        );
+        dbProducts = (await productsCol.find({}).toArray()) as unknown as Product[];
+      }
+
       // Sync memory cache
-      memoryProducts = dbProducts.map(p => ({
-        ...p,
-        inStock: p.inStock ?? true,
-        volumes: (p.volumes || []).map(v => ({
-          ...v,
-          inStock: v.inStock ?? true,
-        })),
-      }));
+      memoryProducts = dbProducts
+        .map(p => ({
+          ...p,
+          inStock: p.inStock ?? true,
+          volumes: (p.volumes || []).map(v => ({
+            ...v,
+            inStock: v.inStock ?? true,
+          })),
+        }))
+        .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
+
+      dbProducts.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
       return NextResponse.json({ success: true, products: dbProducts });
     }
   } catch (error: unknown) {
@@ -50,6 +68,22 @@ export async function GET() {
     console.warn('MongoDB unreachable or failed, serving in-memory products:', message);
   }
 
+  // Ensure in-memory fallback includes any newly added products
+  const memoryIds = new Set(memoryProducts.map(p => p.id));
+  for (const p of PRODUCTS) {
+    if (!memoryIds.has(p.id)) {
+      memoryProducts.push({
+        ...p,
+        inStock: p.inStock ?? true,
+        volumes: (p.volumes || []).map(v => ({
+          ...v,
+          inStock: v.inStock ?? true,
+        })),
+      });
+    }
+  }
+
+  memoryProducts.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
   return NextResponse.json({ success: true, products: memoryProducts, fallback: true });
 }
 
@@ -77,6 +111,7 @@ export async function PUT(req: NextRequest) {
       isSpecialOffer,
       specialOffer,
       specialDiscountPercent,
+      displayOrder,
     } = body;
 
     if (!id) {
@@ -130,6 +165,10 @@ export async function PUT(req: NextRequest) {
         updatedProduct.specialOffer = 'Special Deal';
       }
     }
+    // Quick Action 6: Update display order / shop list position
+    else if (action === 'update_display_order' && typeof displayOrder === 'number') {
+      updatedProduct.displayOrder = displayOrder;
+    }
     // Full update
     else {
       if (typeof name === 'string' && name.trim()) updatedProduct.name = name.trim();
@@ -148,6 +187,7 @@ export async function PUT(req: NextRequest) {
       if (typeof isSpecialOffer === 'boolean') updatedProduct.isSpecialOffer = isSpecialOffer;
       if (typeof specialOffer === 'string') updatedProduct.specialOffer = specialOffer;
       if (typeof specialDiscountPercent === 'number') updatedProduct.specialDiscountPercent = specialDiscountPercent;
+      if (typeof displayOrder === 'number') updatedProduct.displayOrder = displayOrder;
       if (Array.isArray(volumes)) {
         updatedProduct.volumes = volumes.map(v => ({
           ...v,
@@ -185,6 +225,7 @@ export async function PUT(req: NextRequest) {
         isSpecialOffer: updatedProduct.isSpecialOffer,
         specialOffer: updatedProduct.specialOffer,
         specialDiscountPercent: updatedProduct.specialDiscountPercent,
+        displayOrder: updatedProduct.displayOrder,
       };
 
       const result = await productsCol.updateOne({ id }, { $set: updateFields });

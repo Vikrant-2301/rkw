@@ -587,41 +587,77 @@ export default function AdminPage() {
     setEditingProduct({ ...editingProduct, volumes: updated });
   };
 
+  // Quick update product display position on shop list
+  const handleUpdateDisplayOrder = async (product: Product, newOrder: number) => {
+    setProducts(prev =>
+      prev
+        .map(p => (p.id === product.id ? { ...p, displayOrder: newOrder } : p))
+        .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+    );
+
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: product.id,
+          action: 'update_display_order',
+          displayOrder: newOrder,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.product) {
+        setProducts(prev =>
+          prev
+            .map(p => (p.id === data.product.id ? data.product : p))
+            .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
+        );
+        setProductSuccessMsg(`✓ ${product.name} shop position set to #${newOrder}`);
+        setTimeout(() => setProductSuccessMsg(''), 2500);
+      }
+    } catch (err) {
+      console.error('Failed to update display order:', err);
+      fetchProducts();
+    }
+  };
+
   // Filtered products for admin
   const filteredProducts = useMemo(() => {
-    return products.filter(p => {
-      // Search
-      if (productSearch.trim()) {
-        const q = productSearch.toLowerCase().trim();
-        const matches =
-          p.name.toLowerCase().includes(q) ||
-          p.hindiName?.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q) ||
-          (p.volumes || []).some(v => v.size.toLowerCase().includes(q));
-        if (!matches) return false;
-      }
+    return products
+      .filter(p => {
+        // Search
+        if (productSearch.trim()) {
+          const q = productSearch.toLowerCase().trim();
+          const matches =
+            p.name.toLowerCase().includes(q) ||
+            p.hindiName?.toLowerCase().includes(q) ||
+            p.category.toLowerCase().includes(q) ||
+            (p.volumes || []).some(v => v.size.toLowerCase().includes(q));
+          if (!matches) return false;
+        }
 
-      // Filter
-      const hasAnyVolumeOut = (p.volumes || []).some(v => v.inStock === false);
-      const isCompletelyOut = p.inStock === false || (p.volumes || []).every(v => v.inStock === false);
+        // Filter
+        const hasAnyVolumeOut = (p.volumes || []).some(v => v.inStock === false);
+        const isCompletelyOut = p.inStock === false || (p.volumes || []).every(v => v.inStock === false);
 
-      if (productFilter === 'bestseller') {
-        return Boolean(p.bestSeller);
-      }
-      if (productFilter === 'special_offer') {
-        return Boolean(p.isSpecialOffer || p.specialOffer);
-      }
-      if (productFilter === 'in_stock') {
-        return p.inStock !== false && !isCompletelyOut;
-      }
-      if (productFilter === 'out_of_stock') {
-        return isCompletelyOut;
-      }
-      if (productFilter === 'partial') {
-        return p.inStock !== false && hasAnyVolumeOut && !isCompletelyOut;
-      }
-      return true;
-    });
+        if (productFilter === 'bestseller') {
+          return Boolean(p.bestSeller);
+        }
+        if (productFilter === 'special_offer') {
+          return Boolean(p.isSpecialOffer || p.specialOffer);
+        }
+        if (productFilter === 'in_stock') {
+          return p.inStock !== false && !isCompletelyOut;
+        }
+        if (productFilter === 'out_of_stock') {
+          return isCompletelyOut;
+        }
+        if (productFilter === 'partial') {
+          return p.inStock !== false && hasAnyVolumeOut && !isCompletelyOut;
+        }
+        return true;
+      })
+      .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
   }, [products, productSearch, productFilter]);
 
   // Save Edited Product
@@ -651,6 +687,7 @@ export default function AdminPage() {
           isSpecialOffer: Boolean(editingProduct.isSpecialOffer),
           specialOffer: editingProduct.specialOffer || '',
           specialDiscountPercent: editingProduct.specialDiscountPercent ? Number(editingProduct.specialDiscountPercent) : undefined,
+          displayOrder: editingProduct.displayOrder !== undefined ? Number(editingProduct.displayOrder) : undefined,
           volumes: editingProduct.volumes,
         }),
       });
@@ -1268,9 +1305,14 @@ export default function AdminPage() {
                               />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <span className="text-[10px] font-bold text-[#B8860B] uppercase tracking-wider block">
-                                {product.category}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-bold text-[#B8860B] uppercase tracking-wider block">
+                                  {product.category}
+                                </span>
+                                <span className="text-[10px] font-bold bg-[#FAF8F3] text-[#0E2A47] px-1.5 py-0.2 rounded border border-[#E8E0D0]">
+                                  #{product.displayOrder ?? '–'}
+                                </span>
+                              </div>
                               <h3 className="font-serif font-bold text-sm text-[#0E2A47] truncate">
                                 {product.name}
                               </h3>
@@ -1278,24 +1320,42 @@ export default function AdminPage() {
                             </div>
                           </div>
 
-                          {/* One-Click Master Stock Toggle Button */}
-                          <button
-                            onClick={e => handleToggleProductStock(product, e)}
-                            title="Click to toggle entire product In Stock / Out of Stock"
-                            className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight transition-all cursor-pointer shadow-xs border ${
-                              product.inStock !== false
-                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
-                                : 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200'
-                            }`}
-                          >
-                            {quickStockUpdatingId === product.id ? (
-                              'Updating…'
-                            ) : product.inStock !== false ? (
-                              '● Product IN STOCK'
-                            ) : (
-                              '✕ Product OUT OF STOCK'
-                            )}
-                          </button>
+                          <div className="flex flex-col items-end gap-1.5 shrink-0">
+                            {/* One-Click Master Stock Toggle Button */}
+                            <button
+                              onClick={e => handleToggleProductStock(product, e)}
+                              title="Click to toggle entire product In Stock / Out of Stock"
+                              className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-tight transition-all cursor-pointer shadow-xs border ${
+                                product.inStock !== false
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200'
+                                  : 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200'
+                              }`}
+                            >
+                              {quickStockUpdatingId === product.id ? (
+                                'Updating…'
+                              ) : product.inStock !== false ? (
+                                '● Product IN STOCK'
+                              ) : (
+                                '✕ Product OUT OF STOCK'
+                              )}
+                            </button>
+
+                            <div className="flex items-center gap-1 text-[10px] text-[#5A5248]">
+                              <span className="font-semibold">Shop Pos:</span>
+                              <input
+                                type="number"
+                                min={1}
+                                max={99}
+                                value={product.displayOrder ?? ''}
+                                onChange={e => {
+                                  const val = e.target.value === '' ? 999 : Number(e.target.value);
+                                  handleUpdateDisplayOrder(product, val);
+                                }}
+                                className="w-11 text-center font-bold text-[11px] py-0.5 px-0.5 rounded border border-[#D0C8B8] bg-white focus:border-[#0E2A47] focus:outline-none"
+                                title="Position on shop page (1 = 1st, 2 = 2nd...)"
+                              />
+                            </div>
+                          </div>
                         </div>
 
                         {/* Marketing & Promotion Quick Buttons */}
@@ -1437,6 +1497,7 @@ export default function AdminPage() {
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
                       <tr className="bg-[#FAF8F3] border-b border-[#E8E0D0] text-[#5A5248] uppercase tracking-wider font-semibold text-[11px]">
+                        <th className="py-3.5 px-3 font-bold text-[#0E2A47] text-center w-16"># Pos</th>
                         <th className="py-3.5 px-4 font-bold text-[#0E2A47]">Product &amp; Hindi Name</th>
                         <th className="py-3.5 px-4 font-bold text-[#0E2A47]">Category</th>
                         <th className="py-3.5 px-4 font-bold text-[#0E2A47]">Base Price / MRP</th>
@@ -1468,6 +1529,22 @@ export default function AdminPage() {
                                 : ''
                             }`}
                           >
+                            {/* Shop Position # Input */}
+                            <td className="py-3.5 px-3 text-center">
+                              <input
+                                type="number"
+                                min={1}
+                                max={99}
+                                value={product.displayOrder ?? ''}
+                                onChange={e => {
+                                  const val = e.target.value === '' ? 999 : Number(e.target.value);
+                                  handleUpdateDisplayOrder(product, val);
+                                }}
+                                className="w-12 text-center font-bold text-xs py-1 px-1 rounded-lg border border-[#D0C8B8] bg-white focus:border-[#0E2A47] focus:outline-none shadow-xs"
+                                title="Position on shop list (1 = 1st, 2 = 2nd, etc.)"
+                              />
+                            </td>
+
                             {/* Product Info */}
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-3">
@@ -1770,13 +1847,39 @@ export default function AdminPage() {
                                 }
                                 className="w-full px-3 py-1.5 rounded-xl border border-[#D0C8B8] text-xs font-semibold text-[#0E2A47] bg-white focus:border-[#0E2A47] focus:outline-none"
                               >
+                                <option value="mustard-oils">Mustard Oils (mustard-oils)</option>
                                 <option value="oil">Cold Pressed Oil (oil)</option>
                                 <option value="bilona-ghee">A2 Bilona Desi Ghee (bilona-ghee)</option>
-                                <option value="mustard-oils">Mustard Oils (mustard-oils)</option>
                                 <option value="nut-seed-oils">Nut &amp; Seed Oils (nut-seed-oils)</option>
                                 <option value="wellness-rogan">Wellness &amp; Rogan (wellness-rogan)</option>
                                 <option value="combos">Combos &amp; Gift Packs (combos)</option>
                               </select>
+                            </div>
+
+                            {/* Shop List Display Position (Number) */}
+                            <div className="bg-white p-2.5 rounded-xl border border-[#D0C8B8]">
+                              <div className="flex items-center justify-between gap-2">
+                                <label className="block text-[10px] font-bold text-[#0E2A47] uppercase tracking-wider">
+                                  Shop List Number (#)
+                                </label>
+                                <input
+                                  type="number"
+                                  min={1}
+                                  max={99}
+                                  value={editingProduct.displayOrder ?? ''}
+                                  onChange={e =>
+                                    setEditingProduct({
+                                      ...editingProduct,
+                                      displayOrder: e.target.value === '' ? undefined : Number(e.target.value),
+                                    })
+                                  }
+                                  placeholder="e.g. 1"
+                                  className="w-16 px-2 py-1 text-center rounded-lg border border-[#D0C8B8] text-xs font-bold text-[#0E2A47] bg-[#FAF8F3] focus:border-[#0E2A47] focus:outline-none"
+                                />
+                              </div>
+                              <p className="text-[10px] text-[#8A7E6E] mt-1">
+                                Selects which number (1 = 1st, 2 = 2nd...) this product appears at on the shop list.
+                              </p>
                             </div>
 
                             {/* Short Tagline / Description */}

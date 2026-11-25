@@ -21,6 +21,7 @@ export interface Product {
   inStock: boolean;
   featured: boolean;
   bestSeller: boolean;
+  displayOrder?: number;
   specialOffer?: string;
   isSpecialOffer?: boolean;
   specialDiscountPercent?: number;

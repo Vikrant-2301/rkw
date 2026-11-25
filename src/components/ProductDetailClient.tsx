@@ -42,7 +42,6 @@ export function ProductDetailClient({ initialSlug }: { initialSlug?: string }) {
   }, [product]);
 
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState<'benefits' | 'extraction' | 'lab'>('benefits');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [addedMessage, setAddedMessage] = useState(false);
 
@@ -91,12 +90,6 @@ export function ProductDetailClient({ initialSlug }: { initialSlug?: string }) {
   );
 
   const relatedProducts = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
-
-  const tabs = [
-    { id: 'benefits', label: 'Benefits' },
-    { id: 'extraction', label: 'Extraction' },
-    { id: 'lab', label: 'Lab Report' },
-  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
@@ -217,8 +210,6 @@ export function ProductDetailClient({ initialSlug }: { initialSlug?: string }) {
               </>
             )}
           </div>
-
-          <p className="text-sm text-[#5A5248] leading-relaxed">{product.description}</p>
 
           {/* Out of Stock Warning Banners */}
           {isProductOutOfStock ? (
@@ -383,81 +374,6 @@ export function ProductDetailClient({ initialSlug }: { initialSlug?: string }) {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="mb-12 sm:mb-20">
-        <div className="border-b border-[#E8E0D0] flex gap-4 sm:gap-6 mb-6 sm:mb-8 overflow-x-auto rkw-no-bar">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`pb-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                activeTab === tab.id
-                  ? 'border-[#0E2A47] text-[#0E2A47]'
-                  : 'border-transparent text-[#8A7E6E] hover:text-[#1C1A16]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {activeTab === 'benefits' && (
-          <div className="space-y-5">
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {product.benefits.map((b, idx) => (
-                <li key={idx} className="flex items-start gap-3 text-sm text-[#5A5248] p-4 rounded-xl bg-white border border-[#E8E0D0]">
-                  <FiCheck className="text-[#0E2A47] w-4 h-4 flex-shrink-0 mt-0.5" />
-                  {b}
-                </li>
-              ))}
-            </ul>
-            {product.smokePoint && (
-              <p className="text-sm text-[#5A5248] bg-[#EBF2F8] px-4 py-3 rounded-xl border border-[#163A60]/10">
-                <strong>Smoke Point:</strong> {product.smokePoint}
-              </p>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'extraction' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { label: 'Method', value: product.extractionDetails.method },
-              { label: 'Temperature', value: product.extractionDetails.temperature },
-              { label: 'RPM Speed', value: product.extractionDetails.rpm },
-              { label: 'Seed Origin', value: product.extractionDetails.seedOrigin },
-              { label: 'Cold-Press Mechanism', value: product.extractionDetails.pressType || 'Traditional Cold-Press Ghani' },
-            ].map((item) => (
-              <div key={item.label} className="p-4 rounded-xl bg-white border border-[#E8E0D0]">
-                <p className="text-xs text-[#8A7E6E] font-medium">{item.label}</p>
-                <p className="text-sm font-semibold text-[#0E2A47] mt-1">{item.value}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {activeTab === 'lab' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                { label: 'Purity Rating', value: product.labReportSummary.purity },
-                { label: 'Adulteration Test', value: product.labReportSummary.adulteration },
-                { label: 'Argemone Screen', value: product.labReportSummary.argemone },
-                { label: 'Free Fatty Acid', value: product.labReportSummary.freeFattyAcid },
-              ].map((item) => (
-                <div key={item.label} className="p-4 rounded-xl bg-white border border-[#E8E0D0] flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-[#8A7E6E] font-medium">{item.label}</p>
-                    <p className="text-sm font-bold text-[#0E2A47] mt-0.5">{item.value}</p>
-                  </div>
-                  <FiCheck className="w-5 h-5 text-[#0E2A47]" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Related: 2 columns on mobile, 4 on desktop */}

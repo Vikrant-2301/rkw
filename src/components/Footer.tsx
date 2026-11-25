@@ -19,9 +19,7 @@ import {
 import { RKWLogo } from './RKWLogo';
 import { SITE_CONFIG } from '@/config/site';
 
-type Store = (typeof SITE_CONFIG.stores)[number] & { unitNumber?: string };
-
-const COMING_SOON = /karawal|maujpur|moj\s?pur/i;
+type Store = (typeof SITE_CONFIG.stores)[number] & { unitNumber?: string; hideAddress?: boolean };
 
 const ORDER_CHIPS = [
   'Yellow Mustard Oil',
@@ -235,25 +233,20 @@ export const Footer: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {stores.map((s) => {
-              const soon = COMING_SOON.test(`${s.name} ${s.area}`);
-              const open = !soon && now ? isOpenNow(s.hours, now) : null;
+              const open = now ? isOpenNow(s.hours, now) : null;
               return (
                 <a
                   key={String(s.id)}
-                  href={soon ? '/stores' : s.mapUrl}
-                  target={soon ? undefined : '_blank'}
-                  rel={soon ? undefined : 'noopener noreferrer'}
+                  href={s.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="group relative rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent p-5 hover:border-[#F5E6B0]/50 hover:-translate-y-1 transition-all overflow-hidden"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[10px] font-bold tracking-widest text-[#F5E6B0] uppercase">
                       {s.unitNumber || 'UNIT'}
                     </span>
-                    {soon ? (
-                      <span className="text-[10px] font-bold tracking-wider text-[#0E2A47] bg-[#F5E6B0] px-2 py-0.5 rounded-full">
-                        SOON
-                      </span>
-                    ) : open !== null ? (
+                    {open !== null ? (
                       <span
                         className={`inline-flex items-center gap-1.5 text-[10px] font-bold ${
                           open ? 'text-emerald-300' : 'text-rose-300'
@@ -272,10 +265,10 @@ export const Footer: React.FC = () => {
                   <div className="font-serif text-lg text-white leading-snug mb-1.5">
                     {s.name.replace(/^RKW\s+Unit-\d+:\s*/i, '')}
                   </div>
-                  <div className="text-xs text-[#8EA5BC] leading-relaxed line-clamp-2">{s.address}</div>
+                  <div className="text-xs text-[#8EA5BC] leading-relaxed line-clamp-2">{(s as any).hideAddress ? s.area : s.address}</div>
                   <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#93B5D9] group-hover:text-[#F5E6B0] transition-colors">
-                    {soon ? 'Opening soon' : <>Get directions</>}
-                    {!soon && <FiNavigation className="w-3.5 h-3.5" />}
+                    Get directions
+                    <FiNavigation className="w-3.5 h-3.5" />
                   </div>
                 </a>
               );

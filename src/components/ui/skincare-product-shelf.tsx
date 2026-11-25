@@ -135,6 +135,7 @@ export type Product = {
 };
 
 const PET_SIZES = ["200 ml (PET bottle)", "500 ml (PET bottle)", "1 L (PET bottle)", "2 L (PET bottle)", "5 L (PET bottle)", "15 kg (Tin)"];
+const GLASS_SIZES = ["250 ml (Glass bottle)", "500 ml (Glass bottle)", "1 L (Glass bottle)"];
 
 export const DEFAULT_PRODUCTS: Product[] = [
   // --- AISLE 1: Signature Mustard Oils & Vedic Bilona Ghee ---
@@ -205,6 +206,74 @@ export const DEFAULT_PRODUCTS: Product[] = [
     ],
     ingredients: "100% Pure Cold-Pressed Black Mustard Seed Oil (Brassica nigra).",
     howTo: "Heat until light smoking point for traditional curries and pickles, or warm gently for soothing joint and chest massage."
+  },
+  {
+    id: "single-pressed-yellow-mustard-oil",
+    kind: "bottle",
+    name: "Single Pressed Yellow Mustard Oil (Glass Edition)",
+    short: "Single Press Yellow Mustard",
+    sub: "पीली सरसों का तेल (कांच की बोतल)",
+    category: "Mustard Oil",
+    color: "#faf6ee",
+    cap: "#FAB800",
+    label: "#D97706",
+    stickerColor: "#D97706",
+    origin: "RAJASTHAN",
+    sourceType: "Seeds Sourced from",
+    ink: "#1c1404",
+    glass: true,
+    liquid: "#facc15",
+    price: 130,
+    compareAt: 165,
+    bottleImage: "/mockups/yellow-mustard/bottle.png",
+    showcaseImage: "/mockups/yellow-mustard/showcase.png",
+    sizes: GLASS_SIZES,
+    rating: 5.0,
+    reviews: 860,
+    tagline: "Single cold-pressed in slow-speed Kolhu, sealed in premium UV-protective glass bottle.",
+    description: "Crafted from certified single-origin Rajasthani yellow mustard seeds (Pili Sarson) using single-press cold extraction at Ramesh Kolhu Wale. Yields a radiant golden nectar with mild, appetizing aroma and zero bitterness.",
+    benefits: [
+      "100% Single-Pressed First Run Extraction",
+      "Food-grade premium glass bottle preservation",
+      "Naturally sweet golden aroma with mild pungency",
+      "High Omega-3 & heart-healthy MUFA balance"
+    ],
+    ingredients: "100% Pure Single-Pressed Yellow Mustard Seed Oil (Brassica alba).",
+    howTo: "Ideal for daily gourmet Indian curries, sauteing, salad dressings, and Ayurvedic recipes."
+  },
+  {
+    id: "single-pressed-black-mustard-oil",
+    kind: "bottle",
+    name: "Single Pressed Black Mustard Oil (Glass Edition)",
+    short: "Single Press Black Mustard",
+    sub: "काली सरसों का तेल (झल वाला)",
+    category: "Mustard Oil",
+    color: "#e8edea",
+    cap: "#FAB800",
+    label: "#7A1426",
+    stickerColor: "#7A1426",
+    origin: "RAJASTHAN",
+    sourceType: "Seeds Sourced from",
+    ink: "#fbf6ec",
+    glass: true,
+    liquid: "#b45309",
+    price: 120,
+    compareAt: 150,
+    bottleImage: "/mockups/black-mustard/bottle.png",
+    showcaseImage: "/mockups/black-mustard/showcase.png",
+    sizes: GLASS_SIZES,
+    rating: 4.9,
+    reviews: 940,
+    tagline: "Single cold-pressed in slow-speed Kolhu, sealed in premium glass bottle with signature pungent jhal.",
+    description: "Extracted exclusively from handpicked Rajasthani black mustard seeds (Kali Sarson) through a single slow-speed cold pressing cycle at Ramesh Kolhu Wale. Never re-pressed or blended. Packaged in premium glass bottles to preserve the natural volatile sinigrin and pungent allyl isothiocyanate aroma.",
+    benefits: [
+      "100% Single-Pressed First Crush Purity",
+      "UV-protective glass bottle retains maximum aroma and jhal",
+      "High natural sinigrin for authentic eye-watering sharpness",
+      "Supreme preservative for seasonal pickles and traditional fish curries"
+    ],
+    ingredients: "100% Pure Single-Pressed Black Mustard Seed Oil (Brassica nigra).",
+    howTo: "Heat until light smoking point for authentic achar and sharp curries, or gently warm for traditional winter body massage."
   },
   {
     id: "dahi-bilona-desi-cow-ghee",

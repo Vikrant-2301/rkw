@@ -141,7 +141,11 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product: initialProduc
       <div className="space-y-1 px-1">
         <div className="flex items-center justify-between gap-2">
           <p className="text-[10px] sm:text-xs text-[#8A7E6E] uppercase tracking-widest font-medium truncate">
-            {product.category === 'bilona-ghee' ? 'Vedic Bilona Ghee' : 'Cold-Pressed Oil'}
+            {product.category === 'bilona-ghee'
+              ? 'Vedic Bilona Ghee'
+              : product.category === 'mustard-oils' || product.id.includes('mustard') || product.slug.includes('mustard')
+              ? 'Mustard Oil'
+              : 'Cold-Pressed Oil'}
           </p>
           {isOutOfStock ? (
             <span className="text-[10px] font-bold text-red-600">Out of Stock</span>

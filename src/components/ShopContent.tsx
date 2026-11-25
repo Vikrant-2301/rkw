@@ -18,23 +18,55 @@ export function ShopContent() {
 
   const categories = [
     { id: 'all', label: 'All Products' },
+    { id: 'mustard-oils', label: 'Mustard Oils' },
     { id: 'oil', label: 'Pure Oils' },
     { id: 'bilona-ghee', label: 'Bilona Ghee' },
   ];
+
+  const getProductDisplayPrice = (p: (typeof products)[0]): number => {
+    const inStockVolume = p.volumes?.find((v) => v.inStock !== false);
+    const defaultVolume =
+      (inStockVolume?.size.startsWith('1L') ? inStockVolume : null) ||
+      p.volumes?.find((v) => v.size.startsWith('1L') && v.inStock !== false) ||
+      inStockVolume ||
+      p.volumes?.[0];
+    return defaultVolume?.price ?? p.price ?? 0;
+  };
 
   const filteredAndSorted = useMemo(() => {
     let list = [...products];
 
     // Category Filter
-    if (activeCategory !== 'all') {
+    if (activeCategory === 'mustard-oils') {
+      list = list.filter(
+        p =>
+          p.category === 'mustard-oils' ||
+          p.id.toLowerCase().includes('mustard') ||
+          p.slug.toLowerCase().includes('mustard') ||
+          p.name.toLowerCase().includes('mustard')
+      );
+    } else if (activeCategory === 'oil') {
+      list = list.filter(
+        p =>
+          p.category === 'oil' &&
+          !p.id.toLowerCase().includes('mustard') &&
+          !p.slug.toLowerCase().includes('mustard') &&
+          !p.name.toLowerCase().includes('mustard')
+      );
+    } else if (activeCategory === 'bilona-ghee') {
+      list = list.filter(p => p.category === 'bilona-ghee');
+    } else if (activeCategory !== 'all') {
       list = list.filter(p => p.category === activeCategory);
     }
 
     // Sort
     if (sortBy === 'price_low') {
-      list.sort((a, b) => a.price - b.price);
+      list.sort((a, b) => getProductDisplayPrice(a) - getProductDisplayPrice(b));
     } else if (sortBy === 'price_high') {
-      list.sort((a, b) => b.price - a.price);
+      list.sort((a, b) => getProductDisplayPrice(b) - getProductDisplayPrice(a));
+    } else {
+      // 'featured' / default: sort strictly by displayOrder (number on shop list)
+      list.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
     }
 
     return list;

@@ -7,7 +7,8 @@ export const PRODUCTS: Product[] = [
     name: 'Yellow Mustard Oil (Rajasthan Seeds)',
     hindiName: 'पीली सरसों का शुद्ध तेल (कच्ची घानी)',
     slug: 'yellow-mustard-oil',
-    category: 'oil',
+    category: 'mustard-oils',
+    displayOrder: 1,
     shortDesc: 'Cold pressed fresh at our Units. Mild golden pungency with natural omega-3 and appetizing cooking aroma.',
     description: 'Extracted fresh before your eyes at our live extraction Units without friction heat. Made exclusively from select Rajasthani native yellow mustard seeds (Pili Sarson) supervised by Ramesh Kolhu Wale since 1981. Naturally sweeter, milder, and preserves all vital omega-3 fatty acids without burning the throat. Perfect for everyday Indian curries, tadka, and seasonal pickles.',
     price: 340,
@@ -70,7 +71,8 @@ export const PRODUCTS: Product[] = [
     name: 'Black Mustard Oil (Rajasthan Seeds)',
     hindiName: 'काली सरसों का शुद्ध तेल (कच्ची घानी - झल वाला)',
     slug: 'black-mustard-oil',
-    category: 'oil',
+    category: 'mustard-oils',
+    displayOrder: 2,
     shortDesc: 'Authentic robust, pungent jhal aroma. Slow cold-pressed for North Indian pickles, fish curry & massage.',
     description: 'The quintessential North Indian kitchen soul since 1981. Sourced from high-pungency black mustard seeds (Kali Sarson) crushed in our cold-press Kolhu by Ramesh Kolhu Wale. The slow cold pressing retains natural sinigrin which releases the quintessential pungent, eye-watering sharpness true mustard connoisseurs crave. Perfect for achaar, fish curries, and warming massages.',
     price: 320,
@@ -126,6 +128,127 @@ export const PRODUCTS: Product[] = [
       freeFattyAcid: '0.38%'
     }
   },
+  {
+    id: 'single-pressed-yellow-mustard-oil',
+    name: 'Single Pressed Yellow Mustard Oil (Glass Bottle Edition)',
+    hindiName: 'पीली सरसों का शुद्ध तेल (सिंगल प्रेस्ड कच्ची घानी - कांच की बोतल)',
+    slug: 'single-pressed-yellow-mustard-oil',
+    category: 'mustard-oils',
+    displayOrder: 3,
+    shortDesc: 'Single cold-pressed from Rajasthan native yellow seeds in slow-speed Kolhu. Sealed in premium food-grade glass bottle for pristine aroma.',
+    description: 'Crafted from certified single-origin Rajasthani yellow mustard seeds (Pili Sarson) using single-press cold extraction at Ramesh Kolhu Wale. Yields a radiant golden nectar with mild, appetizing aroma and zero bitterness. Sealed in premium food-grade glass bottles to protect vital Omega-3, antioxidants, and delicate herbal notes. The premier choice for gourmet everyday cooking, delicate tadkas, and pristine health.',
+    price: 230,
+    originalPrice: 280,
+    rating: 4.9,
+    reviewsCount: 246,
+    inStock: true,
+    featured: true,
+    bestSeller: true,
+    isSpecialOffer: false,
+    image: '/mockups/yellow-mustard/showcase.png',
+    bottleImage: '/mockups/yellow-mustard/bottle.png',
+    showcaseImage: '/mockups/yellow-mustard/showcase.png',
+    additionalImages: [
+      '/mockups/yellow-mustard/bottle.png',
+      '/mockups/yellow-mustard/showcase.png'
+    ],
+    volumes: [
+      { size: '500ml (Glass bottle)', price: 230, originalPrice: 280, packaging: 'Glass bottle', inStock: true },
+      { size: '1L (Glass bottle)', price: 420, originalPrice: 520, packaging: 'Glass bottle', inStock: true },
+      { size: '250ml (Glass bottle)', price: 130, originalPrice: 165, packaging: 'Glass bottle', inStock: true }
+    ],
+    benefits: [
+      'Single First-Press Purity: Untouched first-crush oil preserving highest natural antioxidants',
+      'Mild Golden Aroma: Delightful non-bitter taste suitable for all family cuisines & children',
+      'Sealed in Protective Glass: Retains pristine aroma and freshness without plastic contact',
+      'High Omega-3 & MUFA balance for cardiovascular health and balanced cholesterol'
+    ],
+    processHighlight: 'Extracted at ultra-slow 12 RPM from pure Rajasthani Pili Sarson seeds without external heat.',
+    smokePoint: '250°C (High Smoke Point - safe and clean for everyday frying)',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '11.2g',
+      mufa: '66g',
+      pufa: '22.8g',
+      cholesterol: '0mg',
+      vitamins: 'Natural Vitamin E (36mg), Plant Sterols'
+    },
+    extractionDetails: {
+      method: 'Single Pressed Traditional Kacchi Ghani (First Run)',
+      temperature: 'Natural Room Temperature (< 34°C)',
+      rpm: '12 - 14 RPM (Slow Rotation)',
+      seedOrigin: 'Select Native Rajasthani Farms, Alwar',
+      pressType: 'Traditional Wood/Stone Cold Press'
+    },
+    labReportSummary: {
+      purity: '100% Pure Virgin Single Pressed (Certified)',
+      adulteration: 'Zero Foreign Oil / Zero Mineral Oil',
+      argemone: 'Negative (TLC method)',
+      freeFattyAcid: '0.38% (Standard < 1.5%)'
+    }
+  },
+  {
+    id: 'single-pressed-black-mustard-oil',
+    name: 'Single Pressed Black Mustard Oil (Glass Bottle Edition)',
+    hindiName: 'कच्ची घानी काली सरसों का तेल (सिंगल प्रेस्ड - झल वाला)',
+    slug: 'single-pressed-black-mustard-oil',
+    category: 'mustard-oils',
+    displayOrder: 4,
+    shortDesc: 'Single cold-pressed in slow-speed Kolhu from elite Rajasthani seeds. Packed in premium UV-protective glass bottle with signature pungent jhal.',
+    description: 'Extracted exclusively from handpicked Rajasthani black mustard seeds (Kali Sarson) through a single slow-speed cold pressing cycle at Ramesh Kolhu Wale. Never re-pressed or blended. Packaged in premium glass bottles to preserve the natural volatile sinigrin, pungent allyl isothiocyanate aroma, and essential fatty acids. Gives authentic pungent jhal, rich golden-amber tone, and unrivaled taste to pickles, curries, and traditional wellness rituals.',
+    price: 210,
+    originalPrice: 260,
+    rating: 4.9,
+    reviewsCount: 198,
+    inStock: true,
+    featured: true,
+    bestSeller: true,
+    isSpecialOffer: true,
+    specialOffer: 'Special 15% OFF',
+    image: '/mockups/black-mustard/showcase.png',
+    bottleImage: '/mockups/black-mustard/bottle.png',
+    showcaseImage: '/mockups/black-mustard/showcase.png',
+    additionalImages: [
+      '/mockups/black-mustard/bottle.png',
+      '/mockups/black-mustard/showcase.png'
+    ],
+    volumes: [
+      { size: '500ml (Glass bottle)', price: 210, originalPrice: 260, packaging: 'Glass bottle', inStock: true },
+      { size: '1L (Glass bottle)', price: 390, originalPrice: 480, packaging: 'Glass bottle', inStock: true },
+      { size: '250ml (Glass bottle)', price: 120, originalPrice: 150, packaging: 'Glass bottle', inStock: true }
+    ],
+    benefits: [
+      'Single Cold Press Extraction: Extracted in first run only, preserving full sinigrin potency',
+      'Packed in Premium Glass: Zero chemical leaching, UV-protected freshness and signature jhal',
+      'Robust Eye-Watering Pungency: Perfect natural preservative for pickles and authentic curries',
+      'Rich in Essential MUFA & Omega Fatty Acids for heart wellness and joint care'
+    ],
+    processHighlight: 'Single cold press extraction at 12-14 RPM in traditional Kolhu without heat or chemical intervention.',
+    smokePoint: '250°C (High Smoke Point - ideal for deep frying & authentic tadka)',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '11.5g',
+      mufa: '65.5g',
+      pufa: '23g',
+      cholesterol: '0mg',
+      vitamins: 'Natural Vitamin E (Tocopherols), Vitamin K'
+    },
+    extractionDetails: {
+      method: 'Single Pressed Traditional Kacchi Ghani (First Run)',
+      temperature: 'Natural Room Temperature (< 35°C)',
+      rpm: '12 - 14 RPM (Slow Cold Rotation)',
+      seedOrigin: 'Single-Source Certified Farms, Alwar & Bharatpur (Rajasthan)',
+      pressType: 'Traditional Wood/Stone Cold Press'
+    },
+    labReportSummary: {
+      purity: '100% Single Pressed Virgin Grade (Certified Pure)',
+      adulteration: 'Negative for Mineral Oil, Argemone & Palm Oil',
+      argemone: 'Negative (TLC method)',
+      freeFattyAcid: '0.35% (Standard < 1.5%)'
+    }
+  },
 
   // ─── 2. Ghee Collection (4 Types) ──────────────────────────────────────────
   {
@@ -134,6 +257,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'शुद्ध देसी गाय का घी',
     slug: 'desi-cow-ghee',
     category: 'bilona-ghee',
+    displayOrder: 5,
     shortDesc: 'Golden aromatic pure Desi Cow Ghee. Handcrafted traditional recipe with natural granular danedar texture.',
     description: 'Pure Desi Cow Ghee prepared with utmost reverence by Ramesh Kolhu Wale since 1981. Made from fresh desi cow milk with rich golden color, granular (danedar) texture, and comforting traditional aroma. Completely unadulterated, free from artificial colors or essences. Enhances immunity, aids digestion, and imparts heavenly flavor to rotis, dals, and Ayurvedic recipes.',
     price: 880,
@@ -193,6 +317,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'शुद्ध देसी भैंस का घी',
     slug: 'desi-buffalo-ghee',
     category: 'bilona-ghee',
+    displayOrder: 6,
     shortDesc: 'Pure snow-white Murrah Desi Buffalo Ghee. Rich, creamy, thick danedar texture for energy and sweet delicacies.',
     description: 'Pure Desi Buffalo Ghee crafted by Ramesh Kolhu Wale from rich, high-fat Murrah buffalo milk. Known across North Indian households for its snow-white granular texture, rich density, and sweet creamy fragrance. Traditional wrestlers and fitness enthusiasts have relied on buffalo ghee for muscle strength, bone density, and vital stamina since 1981.',
     price: 940,
@@ -250,6 +375,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'दही बिलोना देसी गाय का घी (मंथन विधि)',
     slug: 'dahi-bilona-desi-cow-ghee',
     category: 'bilona-ghee',
+    displayOrder: 7,
     shortDesc: 'Vedic 5-step Dahi Bilona Desi Cow Ghee. Hand-churned from cultured curd (dahi makkhan) in clay pots.',
     description: 'The pinnacle of Ayurvedic purity: authentic Dahi Bilona Desi Cow Ghee crafted following sacred Vedic methods. Unlike industrial commercial ghee made by boiling centrifugal cream, our dahi bilona ghee requires 5 classical steps: boiling pure cow milk, culturing it into rich whole curd (dahi), hand-churning with a bi-directional mathani to extract fresh butter (makkhan), and gently clarifying over slow earthen heat. Takes ~25 to 30 liters of whole milk to yield just 1 liter of this precious golden medicine.',
     price: 1450,
@@ -309,6 +435,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'दही बिलोना देसी भैंस का घी (मंथन विधि)',
     slug: 'dahi-bilona-desi-buffalo-ghee',
     category: 'bilona-ghee',
+    displayOrder: 8,
     shortDesc: 'Vedic Dahi Bilona Buffalo Ghee. Churned from cultured buffalo curd for rich density, strength, and immunity.',
     description: 'Authentic Dahi Bilona Desi Buffalo Ghee prepared through traditional whole-curd churning by Ramesh Kolhu Wale. Buffalo milk is naturally cultured into thick dahi overnight, then churned bi-directionally to separate probiotic-rich makkhan before slow simmering. The result is an extraordinarily dense, fragrant, snowy-granular ghee packed with healthy fats, calcium, and natural vitality.',
     price: 1500,
@@ -368,6 +495,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'मूंगफली का शुद्ध तेल (कच्ची घानी)',
     slug: 'cold-pressed-groundnut-oil',
     category: 'oil',
+    displayOrder: 9,
     shortDesc: 'Golden, nutty everyday kitchen hero. High 225°C smoke point with sweet Saurashtra peanut fragrance.',
     description: 'The golden cooking pride of western and northern India since 1981. Pressed in our cold-press Kolhu by Ramesh Kolhu Wale from sun-dried Saurashtra red-skin peanuts. Unlike industrial refined peanut oil which is heated to 220°C and stripped of all flavor, our cold-pressed oil carries a delightful sweet peanut aroma and rich mouthfeel. Ideal for deep frying puris, bhaturas, pakoras, and everyday sautéing.',
     price: 360,
@@ -426,6 +554,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'शुद्ध कच्ची घानी नारियल तेल (गोले का तेल)',
     slug: 'cold-pressed-coconut-oil',
     category: 'oil',
+    displayOrder: 10,
     shortDesc: 'Made from sun-dried sulfur-free copra in cold-press ghani. Sweet natural coconut aroma. Raw & unrefined.',
     description: 'Experience the pure tropical magic of Kerala sun-dried coconuts, pressed in our cold-press Ghani by Ramesh Kolhu Wale without heat or chemical deodorizers. In winters, it naturally solidifies into a pristine snow-white butter, proving its unrefined purity. Excellent for South Indian cooking, bulletproof keto coffee, baby massage, and hair oiling.',
     price: 480,
@@ -484,6 +613,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'एक्स्ट्रा वर्जिन नारियल तेल (गोले का तेल)',
     slug: 'extra-virgin-coconut-oil',
     category: 'oil',
+    displayOrder: 11,
     shortDesc: 'Single-pressed from fresh organic Tiptur coconuts. Rich in lauric acid, pristine aroma for keto diet & infant massage.',
     description: 'Ultra-pure Cold-Pressed Extra Virgin Coconut Oil extracted from select sun-kissed organic coconuts from Tiptur, Karnataka. Pressed without heat or chemical refining, retaining light crystal-clear clarity when liquid and pure snow-white solid butter in cooler seasons. Highest concentration of medium-chain triglycerides (MCTs) and beneficial lauric acid.',
     price: 580,
@@ -542,6 +672,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'सफेद तिल का शुद्ध तेल (कच्ची घानी)',
     slug: 'cold-pressed-white-sesame-oil',
     category: 'oil',
+    displayOrder: 12,
     shortDesc: 'Revered in Ayurveda as queen of oils. Warm, nutty, nutrient-dense oil for cooking, oil pulling & abhyanga.',
     description: 'In Charaka Samhita, sesame oil is revered as the king of all oils. Extracted slowly in our cold-press Ghani from select Gujarat white sesame seeds (Safed Til) without chemical deodorization or roasting. Packed with sesamol and sesamolin — extraordinary natural antioxidants that give sesame oil exceptional shelf life and cellular rejuvenation properties. Supreme for daily cooking, Asian stir-fries, morning Gandusha (oil pulling), and winter body massages.',
     price: 520,
@@ -600,6 +731,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'काले तिल का शुद्ध तेल (कच्ची घानी)',
     slug: 'cold-pressed-black-sesame-oil',
     category: 'oil',
+    displayOrder: 13,
     shortDesc: 'Deep, rich earthy oil pressed from West Bengal black sesame seeds. Powerful joint strengthener and anti-aging elixir.',
     description: 'Black sesame oil is celebrated in traditional Indian wellness as having higher calcium and iron density than white sesame. Pressed slowly in our cold-press Ghani by Ramesh Kolhu Wale from heirloom West Bengal black sesame seeds. Supreme for Ayurvedic therapeutic massage, nourishing hair follicles to delay premature greying, and deep bone-nourishing therapies.',
     price: 600,
@@ -660,6 +792,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'शुद्ध मामरा बादाम का तेल (बादाम रोगन)',
     slug: 'pure-badam-rogan-almond-oil',
     category: 'oil',
+    displayOrder: 14,
     shortDesc: '100% pure sweet almond oil cold-pressed from premium edible Mamra kernels. For brain health, skin glow & infant care.',
     description: 'Gold in liquid form since 1981. Ramesh Kolhu Wale extracts this 100% Pure Badam Rogan slowly from premium edible Kashmiri Mamra sweet almonds without heat, preserving 100% of the active Vitamin E, riboflavin, and essential fatty acids. Used for centuries in Unani and Ayurvedic traditions to enhance memory, nourish brain cells, and soften skin. Completely food grade and chemical-free.',
     price: 2400,
@@ -720,6 +853,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'गुरबन्दी बादाम का शुद्ध तेल',
     slug: 'gurbandi-almond-oil',
     category: 'oil',
+    displayOrder: 15,
     shortDesc: 'Cold pressed from high-altitude Kashmiri Gurbandi almonds. Exceptional nutrient density and intense natural almond aroma.',
     description: 'Pressed from wild Kashmiri Gurbandi almonds by Ramesh Kolhu Wale. Gurbandi almonds have a smaller profile but boast a significantly higher natural oil content and concentrated antioxidants compared to standard commercial varieties. Revered for energy rejuvenation, daily memory tonic with milk, and natural winter warmth.',
     price: 1780,
@@ -778,6 +912,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'अखरोट का शुद्ध तेल (कश्मीरी अखरोट)',
     slug: 'cold-pressed-walnut-oil',
     category: 'oil',
+    displayOrder: 16,
     shortDesc: 'Plant-based Omega-3 superfood extracted from high-altitude whole Kashmiri walnut kernels. Nourishes brain & heart.',
     description: 'Extracted in small cold-press batches from prized Kashmiri walnuts by Ramesh Kolhu Wale. Boasts an exceptional concentration of Alpha-Linolenic Acid (ALA) and polyphenols for cardiovascular wellness, memory enhancement, and radiant skin elasticity. Delicious drizzled raw over gourmet salads and soups.',
     price: 1280,
@@ -836,6 +971,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'अलसी का शुद्ध तेल (कच्ची घानी)',
     slug: 'cold-pressed-flax-seed-oil',
     category: 'oil',
+    displayOrder: 17,
     shortDesc: 'Mother Nature\'s richest plant source of Alpha-Linolenic Acid (ALA Omega-3). Supports joints, heart & cellular vitality.',
     description: 'Pressed below 32°C from Madhya Pradesh organic brown flaxseeds. Never heated and unfiltered to preserve delicate lignans and essential omega-3 fatty acids that support cellular vitality and joint flexibility. Golden amber oil with earthy nutty flavor.',
     price: 430,
@@ -894,6 +1030,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'एक्स्ट्रा वर्जिन जैतून का शुद्ध तेल',
     slug: 'cold-pressed-extra-virgin-olive-oil',
     category: 'oil',
+    displayOrder: 18,
     shortDesc: 'Single-estate first mechanical cold press from select olive groves. Herbal fresh aroma with peppery antioxidant finish.',
     description: 'First mechanical cold extraction of handpicked olives harvested from select Indian olive groves and Mediterranean cultivars. Exhibits a fresh herbal green aroma with a distinct peppery finish, proving high oleocanthal and polyphenol content. Perfect for salads, Mediterranean bowls, and drizzling over warm rotis.',
     price: 980,
@@ -952,6 +1089,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'प्याज का शुद्ध तेल (महाराष्ट्र प्याज बीज)',
     slug: 'cold-pressed-onion-oil',
     category: 'oil',
+    displayOrder: 19,
     shortDesc: 'Pressed from Maharashtra onion seeds (Kalonji/Pyaj beej). Rich in sulfur, potassium & antioxidants for hair density.',
     description: 'Cold-pressed from genuine native Maharashtra onion seeds (Allium cepa) by Ramesh Kolhu Wale. Naturally rich in sulfur, potassium, and active quercetin, onion seed oil stimulates dormant hair follicles, reduces seasonal hair fall, and restores scalp balance. 100% pure cold-pressed with zero liquid paraffin or synthetic fragrances.',
     price: 620,
@@ -1010,6 +1148,7 @@ export const PRODUCTS: Product[] = [
     hindiName: 'सूरजमुखी का शुद्ध तेल (कच्ची घानी)',
     slug: 'cold-pressed-sunflower-oil',
     category: 'oil',
+    displayOrder: 20,
     shortDesc: 'Light golden, non-greasy cooking oil cold pressed from Karnataka sunflower seeds. High Vitamin E for light healthy meals.',
     description: 'Cold-pressed by Ramesh Kolhu Wale from non-GMO, sun-drenched Karnataka sunflower seeds. Naturally light, neutral, and clear, it allows the authentic flavors of vegetables and curries to shine without greasy residue. Exceptionally rich in Vitamin E and heart-healthy polyunsaturated fatty acids (PUFA).',
     price: 390,
@@ -1066,7 +1205,8 @@ export const PRODUCTS: Product[] = [
 
 export const CATEGORIES = [
   { id: 'all', name: 'All Products', hindi: 'सभी उत्पाद' },
-  { id: 'oil', name: 'Cold-Pressed Oils', hindi: 'शुद्ध कोल्ड-प्रेस्ड तेल' },
+  { id: 'mustard-oils', name: 'Mustard Oils', hindi: 'शुद्ध सरसों तेल' },
+  { id: 'oil', name: 'Cold-Pressed Oils', hindi: 'कोल्ड-प्रेस्ड शुद्ध तेल' },
   { id: 'bilona-ghee', name: 'Bilona Ghee', hindi: 'शुद्ध देसी व बिलोना घी' },
 ];
 

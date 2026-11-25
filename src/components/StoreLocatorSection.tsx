@@ -34,6 +34,7 @@ type Store = (typeof SITE_CONFIG.stores)[number] & {
   unitNumber?: string;
   lat?: number;
   lng?: number;
+  hideAddress?: boolean;
 };
 
 type Filter = 'all' | 'open' | 'east' | 'northeast';
@@ -57,8 +58,6 @@ const getCoords = (s: Store): { lat: number; lng: number } | null => {
   const hit = COORD_FALLBACKS.find((c) => c.match.test(hay));
   return hit ? { lat: hit.lat, lng: hit.lng } : null;
 };
-
-const isComingSoon = (s: Store) => Boolean((s as any).comingSoon);
 
 const haversineKm = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const R = 6371;
@@ -167,7 +166,7 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
   showBanner = false,
 }) => {
   const allStores = SITE_CONFIG.stores as unknown as Store[];
-  const liveStores = useMemo(() => allStores.filter((s) => !isComingSoon(s)), [allStores]);
+  const liveStores = allStores;
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<Filter>('all');
@@ -204,9 +203,7 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
 
   const filteredStores = useMemo(() => {
     const list = allStores.filter((store) => {
-      const soon = isComingSoon(store);
       if (selectedFilter === 'open') {
-        if (soon) return false;
         const st = now ? getOpenStatus(store.hours, now) : null;
         if (!st?.isOpen) return false;
       }
@@ -236,11 +233,8 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
         store.pincodesCovered.some((p) => p.includes(q))
       );
     });
-    // live stores first, coming soon last; then by distance if known
+    // sort by distance if known
     return list.sort((a, b) => {
-      const sa = isComingSoon(a) ? 1 : 0;
-      const sb = isComingSoon(b) ? 1 : 0;
-      if (sa !== sb) return sa - sb;
       const da = distanceTo(a);
       const db = distanceTo(b);
       if (da !== null && db !== null) return da - db;
@@ -425,8 +419,8 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
             {/* Stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-6 sm:mt-8">
               {[
-                { n: liveStores.length, label: 'Units Open', prefix: '', suffix: '' },
-                { n: allStores.length - liveStores.length, label: 'Opening Soon', prefix: '', suffix: '' },
+                { n: allStores.length, label: 'Units Open', prefix: '', suffix: '' },
+                { n: 100, label: 'Pure Cold-Pressed', prefix: '', suffix: '%' },
                 { n: allPincodes.size, label: 'Pincodes Covered', prefix: '', suffix: '+' },
                 { n: 799, label: 'Free Delivery Above', prefix: '₹', suffix: '' },
               ].map((s) => (
@@ -502,23 +496,13 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
               <div>
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                   <span className="text-[10px] uppercase tracking-widest font-bold px-2.5 py-0.5 rounded-full bg-[#F2B705] text-[#0E2A47]">
-                    {isComingSoon(selected)
-                      ? ''
-                      : showLocatedPopup
-                        ? 'Nearest Unit Located'
-                        : '● Live Extraction Unit Open'}
+                    {showLocatedPopup
+                      ? 'Nearest Unit Located'
+                      : '● Live Extraction Unit Open'}
                   </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full ${isComingSoon(selected)
-                      ? 'text-amber-200 bg-amber-950/60 border border-amber-500/30'
-                      : 'text-emerald-300 bg-emerald-950/60 border border-emerald-500/30'
-                      }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${isComingSoon(selected) ? 'bg-[#F2B705] animate-ping' : 'bg-emerald-400 animate-pulse'
-                        }`}
-                    />
-                    {isComingSoon(selected) ? 'Launching Soon in Delhi NCR' : 'Open Today: 10:00 AM – 8:30 PM'}
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full text-emerald-300 bg-emerald-950/60 border border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Open Today: 10:00 AM – 8:30 PM
                   </span>
                 </div>
                 <h3 className="font-serif text-2xl sm:text-3xl text-white font-normal">
@@ -528,8 +512,8 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                   </span>
                 </h3>
                 <p className="text-[#C8D7E6] text-xs sm:text-sm mt-1 max-w-xl">
-                  {isComingSoon(selected)
-                    ? '100% pure traditional live Kolhu extraction unit arriving soon. Exact address unveiling on launch day!'
+                  {(selected as any).hideAddress
+                    ? `${selected.area} · Live Kolhu Extraction Unit`
                     : selected.address}
                 </p>
               </div>
@@ -548,27 +532,15 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                   )}
                   {geoState === 'loading' ? 'Locating nearest unit…' : userLoc ? 'Update my location' : 'Find a unit near me'}
                 </button>
-                {isComingSoon(selected) ? (
-                  <a
-                    href={wa(`Hello RKW! Please notify me when your new ${selected.name} live extraction unit launches. Send me launch day offers!`)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold rounded-xl border border-white/20 transition-colors"
-                  >
-                    <FiBell className="w-3.5 h-3.5 text-[#F2B705]" />
-                    <span>Notify Me on Launch</span>
-                  </a>
-                ) : (
-                  <a
-                    href={selected.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold rounded-xl border border-white/20 transition-colors"
-                  >
-                    <FiExternalLink className="w-3.5 h-3.5" />
-                    <span>Open in Google Maps</span>
-                  </a>
-                )}
+                <a
+                  href={selected.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold rounded-xl border border-white/20 transition-colors"
+                >
+                  <FiExternalLink className="w-3.5 h-3.5" />
+                  <span>Open in Google Maps</span>
+                </a>
               </div>
             </div>
 
@@ -579,7 +551,6 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
               </span>
               {allStores.map((store) => {
                 const isCur = store.id === selected.id;
-                const soon = isComingSoon(store);
                 const d = distanceTo(store);
                 return (
                   <button
@@ -591,23 +562,16 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                       }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${isCur ? 'bg-[#F2B705]' : soon ? 'bg-amber-400' : 'bg-emerald-500'
-                        }`}
+                      className={`w-1.5 h-1.5 rounded-full ${isCur ? 'bg-[#F2B705]' : 'bg-emerald-500'}`}
                     />
                     <span>{store.name.replace(/^RKW\s+/i, '')}</span>
-                    {soon ? (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold">
-                        Soon
+                    {d !== null && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full ${isCur ? 'bg-white/20 text-[#F5E6B0]' : 'bg-stone-100 text-[#8A7E6E]'
+                          }`}
+                      >
+                        {d.toFixed(1)} km
                       </span>
-                    ) : (
-                      d !== null && (
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full ${isCur ? 'bg-white/20 text-[#F5E6B0]' : 'bg-stone-100 text-[#8A7E6E]'
-                            }`}
-                        >
-                          {d.toFixed(1)} km
-                        </span>
-                      )
                     )}
                   </button>
                 );
@@ -710,7 +674,7 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                       {selected.name}
                     </h4>
                     <p className="text-xs text-[#5A5248] mt-1 leading-relaxed">
-                      {selected.address}
+                      {(selected as any).hideAddress ? selected.area : selected.address}
                     </p>
 
                     <div className="flex items-center gap-3 mt-3 text-xs text-[#8A7E6E] font-medium pt-3 border-t border-stone-200">
@@ -796,8 +760,8 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
         {/* Store cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
           {filteredStores.map((store, idx) => {
-            const soon = isComingSoon(store);
-            const status = !soon && now ? getOpenStatus(store.hours, now) : null;
+            const hideAddr = Boolean((store as any).hideAddress);
+            const status = now ? getOpenStatus(store.hours, now) : null;
             const dist = distanceTo(store);
             const isSel = store.id === selected.id;
             return (
@@ -806,33 +770,29 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                 onClick={() => setSelectedId(store.id)}
                 style={{ animationDelay: `${idx * 90}ms` }}
                 className={`rkw-rise relative bg-white rounded-2xl border p-4 sm:p-6 transition-all flex flex-col justify-between cursor-pointer hover:-translate-y-1 hover:shadow-xl ${isSel ? 'border-[#0E2A47] ring-2 ring-[#0E2A47]/15 shadow-lg' : 'border-[#E8E0D0] hover:border-[#163A60]/30'
-                  } ${soon ? 'bg-gradient-to-br from-white to-[#FBF6E4]' : ''}`}
+                  }`}
               >
-
-
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
                     <span className="text-[11px] font-bold tracking-wider text-white bg-[#0E2A47] px-3 py-1 rounded-full uppercase">
                       {store.unitNumber || 'UNIT'}
                     </span>
-                    {!soon && (
-                      <div className="flex items-center gap-2">
-                        {dist !== null && (
-                          <span className="text-[10px] font-bold text-[#0E2A47] bg-[#EBF2F8] px-2.5 py-0.5 rounded-full border border-[#163A60]/10">
-                            {dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`} away
-                          </span>
-                        )}
-                        {store.isFlagship ? (
-                          <span className="text-[10px] font-bold tracking-wider text-[#B8860B] bg-[#F5E6B0]/70 px-2.5 py-0.5 rounded-full uppercase border border-[#B8860B]/20">
-                            Flagship Unit
-                          </span>
-                        ) : (
-                          <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            Live Extraction Unit
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {dist !== null && (
+                        <span className="text-[10px] font-bold text-[#0E2A47] bg-[#EBF2F8] px-2.5 py-0.5 rounded-full border border-[#163A60]/10">
+                          {dist < 1 ? `${Math.round(dist * 1000)} m` : `${dist.toFixed(1)} km`} away
+                        </span>
+                      )}
+                      {store.isFlagship ? (
+                        <span className="text-[10px] font-bold tracking-wider text-[#B8860B] bg-[#F5E6B0]/70 px-2.5 py-0.5 rounded-full uppercase border border-[#B8860B]/20">
+                          Flagship Unit
+                        </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                          Live Extraction Unit
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {status && (
@@ -850,7 +810,7 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                     </div>
                   )}
 
-                  {!soon && store.hasLiveExtraction && status?.isOpen && (
+                  {store.hasLiveExtraction && status?.isOpen && (
                     <div className="flex items-center gap-2 text-[11px] text-[#7A5A06] font-semibold mb-3">
                       <span className="relative inline-block w-3 h-4">
                         <span
@@ -862,119 +822,81 @@ export const StoreLocatorSection: React.FC<StoreLocatorSectionProps> = ({
                     </div>
                   )}
 
-                  {soon ? (
-                    <div>
-
-                      <h3 className="font-serif text-2xl font-bold text-[#0E2A47] leading-snug mb-2">
-                        {store.name}
-                      </h3>
-                      <p className="text-sm text-[#5A5248] leading-relaxed mb-4">
-                        We are bringing our pure live Kolhu cold-press extraction to {store.area.split('/')[0].trim()}! Stand and watch seeds crushed cold right before your eyes with nothing added and nothing refined out. Handcrafted Vedic Bilona Ghee also available.
-                      </p>
-                      <div className="bg-gradient-to-br from-[#0E2A47] to-[#163A60] text-white p-4 rounded-xl space-y-2 mb-4 text-xs">
-                        <div className="flex items-center gap-2 text-[#F2B705] font-bold">
-                          <FiZap className="w-3.5 h-3.5" />
-                          <span>100% Traditional Live Kolhu (Ghani) Setup</span>
-                        </div>
-                        <div className="text-[#C8D7E6]">
-                          <strong>Target Area:</strong> {store.area}
-                        </div>
-                        <div className="text-xs text-amber-200">
-                          Exact location &amp; launch date will be revealed on opening day!
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div>
-                      <h3 className="font-serif text-xl font-bold text-[#1C1A16] leading-snug mb-2 pr-10">
-                        {store.name.replace(/^RKW\s+Unit-\d+:\s*/i, '')}
-                      </h3>
+                  <div>
+                    <h3 className="font-serif text-xl font-bold text-[#1C1A16] leading-snug mb-2 pr-10">
+                      {store.name.replace(/^RKW\s+Unit-\d+:\s*/i, '')}
+                    </h3>
+                    
+                    {!hideAddr && (
                       <p className="text-sm text-[#5A5248] leading-relaxed mb-4">{store.address}</p>
+                    )}
 
-                      <div className="bg-[#FAF8F3] p-4 rounded-xl border border-[#E8E0D0] space-y-2 mb-4 text-xs text-[#5A5248]">
-                        <div className="flex items-center gap-2 text-[#0E2A47] font-semibold">
-                          <FiClock className="w-3.5 h-3.5 text-[#B8860B] flex-shrink-0" />
-                          <span>Unit Hours: {store.hours}</span>
-                        </div>
+                    <div className="bg-[#FAF8F3] p-4 rounded-xl border border-[#E8E0D0] space-y-2 mb-4 text-xs text-[#5A5248]">
+                      <div className="flex items-center gap-2 text-[#0E2A47] font-semibold">
+                        <FiClock className="w-3.5 h-3.5 text-[#B8860B] flex-shrink-0" />
+                        <span>Unit Hours: {store.hours}</span>
+                      </div>
+                      {!hideAddr && store.landmark && (
                         <div className="flex items-start gap-2 text-[#6B6155]">
                           <FiCheckCircle className="w-3.5 h-3.5 text-[#0E2A47] flex-shrink-0 mt-0.5" />
                           <span>
                             <strong>Landmark:</strong> {store.landmark}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 text-[#6B6155]">
-                          <FiMapPin className="w-3.5 h-3.5 text-[#0E2A47] flex-shrink-0" />
-                          <span>
-                            <strong>Pincode:</strong> {store.pincode}
-                          </span>
-                        </div>
+                      )}
+                      <div className="flex items-center gap-2 text-[#6B6155]">
+                        <FiMapPin className="w-3.5 h-3.5 text-[#0E2A47] flex-shrink-0" />
+                        <span>
+                          <strong>{hideAddr ? 'Area / Pincode:' : 'Pincode:'}</strong> {hideAddr ? `${store.area} (${store.pincode})` : store.pincode}
+                        </span>
                       </div>
                     </div>
-                  )}
+                  </div>
                 </div>
 
                 <div className="pt-4 border-t border-[#F0EBE1] space-y-2" onClick={(e) => e.stopPropagation()}>
-                  {soon ? (
-                    <>
-                      <a
-                        href={wa(
-                          `Hello RKW! Please notify me when your new ${store.name} live extraction unit launches. Send me launch day offers!`
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 px-3 py-3 bg-[#0E2A47] hover:bg-[#163A60] text-white text-xs font-bold rounded-xl transition-colors cursor-pointer"
+                  <div className="grid grid-cols-2 gap-2">
+                    <a
+                      href={store.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#0E2A47] hover:bg-[#163A60] text-white text-xs font-semibold rounded-xl transition-colors"
+                    >
+                      <FiNavigation className="w-3.5 h-3.5 text-[#F2B705]" />
+                      <span>Get Directions</span>
+                    </a>
+                    <a
+                      href={`tel:${store.phone || SITE_CONFIG.contact.phone}`}
+                      className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#FAF8F3] hover:bg-[#F2EEE5] text-[#1C1A16] text-xs font-semibold rounded-xl transition-colors border border-[#E8E0D0]"
+                    >
+                      <FiPhone className="w-3.5 h-3.5 text-[#0E2A47]" />
+                      <span>Call: {store.phone || SITE_CONFIG.contact.phone}</span>
+                    </a>
+                  </div>
+                  <div className={`grid ${hideAddr ? 'grid-cols-1' : 'grid-cols-2'} gap-2`}>
+                    {!hideAddr && (
+                      <button
+                        onClick={() => copyAddress(store)}
+                        className="flex items-center justify-center gap-1.5 px-3 py-2 text-[#4A4035] text-[11px] font-semibold rounded-xl border border-dashed border-[#D8CFBC] hover:bg-[#FAF8F3] transition-colors cursor-pointer"
                       >
-                        <FiBell className="w-3.5 h-3.5 text-[#F5E6B0]" />
-                        <span>Notify me on opening day</span>
-                      </a>
-                      <p className="text-[11px] text-center text-[#8A7E6E]">
-                        Until then, express home delivery is active across these pincodes.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-2 gap-2">
-                        <a
-                          href={store.mapUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#0E2A47] hover:bg-[#163A60] text-white text-xs font-semibold rounded-xl transition-colors"
-                        >
-                          <FiNavigation className="w-3.5 h-3.5 text-[#F2B705]" />
-                          <span>Get Directions</span>
-                        </a>
-                        <a
-                          href={`tel:${store.phone || SITE_CONFIG.contact.phone}`}
-                          className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-[#FAF8F3] hover:bg-[#F2EEE5] text-[#1C1A16] text-xs font-semibold rounded-xl transition-colors border border-[#E8E0D0]"
-                        >
-                          <FiPhone className="w-3.5 h-3.5 text-[#0E2A47]" />
-                          <span>Call: {store.phone || SITE_CONFIG.contact.phone}</span>
-                        </a>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          onClick={() => copyAddress(store)}
-                          className="flex items-center justify-center gap-1.5 px-3 py-2 text-[#4A4035] text-[11px] font-semibold rounded-xl border border-dashed border-[#D8CFBC] hover:bg-[#FAF8F3] transition-colors cursor-pointer"
-                        >
-                          {copiedId === store.id ? (
-                            <>
-                              <FiCheck className="w-3.5 h-3.5 text-emerald-600" /> Copied!
-                            </>
-                          ) : (
-                            <>
-                              <FiCopy className="w-3.5 h-3.5" /> Copy address
-                            </>
-                          )}
-                        </button>
-                        <button
-                          onClick={() => shareStore(store)}
-                          className="flex items-center justify-center gap-1.5 px-3 py-2 text-[#4A4035] text-[11px] font-semibold rounded-xl border border-dashed border-[#D8CFBC] hover:bg-[#FAF8F3] transition-colors cursor-pointer"
-                        >
-                          <FiShare2 className="w-3.5 h-3.5" /> Share with a friend
-                        </button>
-                      </div>
-                    </>
-                  )}
+                        {copiedId === store.id ? (
+                          <>
+                            <FiCheck className="w-3.5 h-3.5 text-emerald-600" /> Copied!
+                          </>
+                        ) : (
+                          <>
+                            <FiCopy className="w-3.5 h-3.5" /> Copy address
+                          </>
+                        )}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => shareStore(store)}
+                      className="flex items-center justify-center gap-1.5 px-3 py-2 text-[#4A4035] text-[11px] font-semibold rounded-xl border border-dashed border-[#D8CFBC] hover:bg-[#FAF8F3] transition-colors cursor-pointer"
+                    >
+                      <FiShare2 className="w-3.5 h-3.5" /> Share with a friend
+                    </button>
+                  </div>
                 </div>
               </div>
             );
