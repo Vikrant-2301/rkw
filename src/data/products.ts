@@ -1258,6 +1258,174 @@ export const PRODUCTS: Product[] = [
       argemone: 'Negative',
       freeFattyAcid: '0.25%'
     }
+  },
+  {
+    id: 'kalonji-oil',
+    name: 'Cold-Pressed Kalonji Oil (Black Seed Oil)',
+    hindiName: 'कलौंजी का शुद्ध तेल (कच्ची घानी)',
+    slug: 'kalonji-oil',
+    category: 'oil',
+    displayOrder: 22,
+    shortDesc: '100% pure cold-pressed Nigella sativa (Kalonji) oil rich in Thymoquinone for immunity, hair, and skin wellness.',
+    description: 'Extracted slowly at room temperature from premium black cumin (Kalonji) seeds without heat or chemicals. Naturally rich in Thymoquinone and essential fatty acids, widely trusted in Ayurveda for daily wellness, scalp nourishment, and skincare.',
+    price: 450,
+    originalPrice: 560,
+    rating: 4.9,
+    reviewsCount: 184,
+    inStock: true,
+    featured: false,
+    bestSeller: false,
+    image: '/pure oil/Kalonji oil.jpeg',
+    bottleImage: '/pure oil/Kalonji oil.jpeg',
+    showcaseImage: '/pure oil/Kalonji oil.jpeg',
+    additionalImages: ['/pure oil/Kalonji oil.jpeg'],
+    volumes: [
+      { size: '200ml (PET bottle)', price: 450, originalPrice: 560, packaging: 'PET bottle' },
+      { size: '500ml (PET bottle)', price: 1050, originalPrice: 1290, packaging: 'PET bottle' },
+      { size: '1L (PET bottle)', price: 1980, originalPrice: 2450, packaging: 'PET bottle' }
+    ],
+    benefits: [
+      'Rich in natural Thymoquinone for immune & metabolic wellness',
+      'Nourishes hair roots and helps reduce premature greying & hair fall',
+      'Cold-pressed without solvents or synthetic additives'
+    ],
+    processHighlight: 'Slow cold-pressed from unroasted black Kalonji seeds.',
+    smokePoint: '165°C',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '16g',
+      mufa: '24g',
+      pufa: '58g',
+      cholesterol: '0mg',
+      vitamins: 'Thymoquinone & Natural Vitamin E'
+    },
+    extractionDetails: {
+      method: 'Kacchi Ghani Cold Press',
+      temperature: '< 35°C',
+      rpm: '12 RPM',
+      seedOrigin: 'Madhya Pradesh & Rajasthan',
+      pressType: 'Traditional Cold Press'
+    },
+    labReportSummary: {
+      purity: '100% Pure Cold-Pressed Kalonji Oil',
+      adulteration: 'Negative for Mineral Oil & Foreign Fats',
+      argemone: 'Negative',
+      freeFattyAcid: '0.30%'
+    }
+  },
+  {
+    id: 'castor-oil',
+    name: 'Cold-Pressed Castor Oil (Arandi Oil)',
+    hindiName: 'अरंडी का शुद्ध तेल (कच्ची घानी)',
+    slug: 'castor-oil',
+    category: 'oil',
+    displayOrder: 23,
+    shortDesc: 'Thick, hexane-free cold-pressed Castor (Arandi) oil rich in ricinoleic acid for deep hair, lash, and skin care.',
+    description: 'First-press, unrefined Castor Oil extracted slowly from Gujarat castor beans without hexane or bleaching agents. Naturally rich in ricinoleic acid, ideal for deep scalp conditioning, eyebrow & lash care, skin hydration, and traditional Ayurvedic use.',
+    price: 260,
+    originalPrice: 330,
+    rating: 4.8,
+    reviewsCount: 156,
+    inStock: true,
+    featured: false,
+    bestSeller: false,
+    image: '/pure oil/Kastor Oil.jpeg',
+    bottleImage: '/pure oil/Kastor Oil.jpeg',
+    showcaseImage: '/pure oil/Kastor Oil.jpeg',
+    additionalImages: ['/pure oil/Kastor Oil.jpeg'],
+    volumes: [
+      { size: '200ml (PET bottle)', price: 140, originalPrice: 180, packaging: 'PET bottle' },
+      { size: '500ml (PET bottle)', price: 260, originalPrice: 330, packaging: 'PET bottle' },
+      { size: '1L (PET bottle)', price: 490, originalPrice: 620, packaging: 'PET bottle' },
+      { size: '2L (PET bottle)', price: 950, originalPrice: 1190, packaging: 'PET bottle' },
+      { size: '5L (PET bottle)', price: 2300, originalPrice: 2850, packaging: 'PET bottle' }
+    ],
+    benefits: [
+      'High in natural Ricinoleic Acid (~90%) for deep hair & scalp nourishment',
+      '100% Hexane-free, unrefined, and cold-pressed',
+      'Moisturizes dry skin, heels, cuticles, and brows naturally'
+    ],
+    processHighlight: 'Cold-pressed without solvent extraction from Gujarat castor seeds.',
+    smokePoint: '200°C',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '2g',
+      mufa: '92g',
+      pufa: '6g',
+      cholesterol: '0mg',
+      vitamins: 'Natural Vitamin E & Ricinoleic Acid'
+    },
+    extractionDetails: {
+      method: 'Kacchi Ghani Cold Press',
+      temperature: '< 38°C',
+      rpm: '12 RPM',
+      seedOrigin: 'Gujarat',
+      pressType: 'Traditional Cold Press'
+    },
+    labReportSummary: {
+      purity: '100% Pure Cold-Pressed Castor Oil',
+      adulteration: 'Negative for Mineral Oil & Synthetics',
+      argemone: 'Negative',
+      freeFattyAcid: '0.28%'
+    }
+  },
+  {
+    id: 'neem-oil',
+    name: 'Cold-Pressed Neem Oil',
+    hindiName: 'नीम का शुद्ध तेल (कच्ची घानी)',
+    slug: 'neem-oil',
+    category: 'oil',
+    displayOrder: 24,
+    shortDesc: 'Pure, unrefined cold-pressed Neem kernel oil for natural skin care, scalp hygiene, and organic plant protection.',
+    description: 'Extracted from wild-harvested Indian neem kernels using slow cold pressing to retain natural Azadirachtin and fatty acids. Ideal for targeted skin care, dandruff-prone scalps, and natural organic gardening spray.',
+    price: 280,
+    originalPrice: 350,
+    rating: 4.8,
+    reviewsCount: 129,
+    inStock: true,
+    featured: false,
+    bestSeller: false,
+    image: '/pure oil/Neem Oil.jpeg',
+    bottleImage: '/pure oil/Neem Oil.jpeg',
+    showcaseImage: '/pure oil/Neem Oil.jpeg',
+    additionalImages: ['/pure oil/Neem Oil.jpeg'],
+    volumes: [
+      { size: '200ml (PET bottle)', price: 150, originalPrice: 190, packaging: 'PET bottle' },
+      { size: '500ml (PET bottle)', price: 280, originalPrice: 350, packaging: 'PET bottle' },
+      { size: '1L (PET bottle)', price: 520, originalPrice: 650, packaging: 'PET bottle' },
+      { size: '5L (PET bottle)', price: 2450, originalPrice: 3000, packaging: 'PET bottle' }
+    ],
+    benefits: [
+      'Natural antibacterial & antifungal properties for scalp and skin care',
+      'Retains active Azadirachtin through cold-press extraction',
+      'Also effective as a 100% organic pest-control spray for home gardens'
+    ],
+    processHighlight: 'Cold-pressed from sun-dried Neem seed kernels with zero dilution.',
+    smokePoint: '185°C',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '30g',
+      mufa: '45g',
+      pufa: '20g',
+      cholesterol: '0mg',
+      vitamins: 'Natural Azadirachtin & Vitamin E'
+    },
+    extractionDetails: {
+      method: 'Kacchi Ghani Cold Press',
+      temperature: '< 36°C',
+      rpm: '12 RPM',
+      seedOrigin: 'Rajasthan & Uttar Pradesh',
+      pressType: 'Traditional Cold Press'
+    },
+    labReportSummary: {
+      purity: '100% Pure Cold-Pressed Neem Oil',
+      adulteration: 'Negative for Mineral Oil & Synthetics',
+      argemone: 'Negative',
+      freeFattyAcid: '0.40%'
+    }
   }
 ];
 
