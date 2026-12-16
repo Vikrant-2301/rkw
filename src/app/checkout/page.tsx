@@ -363,7 +363,7 @@ export default function CheckoutPage() {
                 Live Units: Khureji, Ashok Nagar, Maujpur &amp; Karawal Nagar, Delhi NCR
               </p>
               <p className="text-[11px] text-neutral-600 font-medium">
-                Helpline: +91 92177 44380 | Email: lpure.farms@gmail.com
+                Helpline: +91 92177 44380 | Email: rameshkolhuwale@gmail.com
               </p>
             </div>
 
