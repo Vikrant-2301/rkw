@@ -7,8 +7,20 @@ import { PRODUCTS } from '@/data/products';
 let cachedProducts: Product[] | null = null;
 const listeners = new Set<() => void>();
 
+function deduplicateProducts(list: Product[]): Product[] {
+  const seen = new Set<string>();
+  const result: Product[] = [];
+  for (const item of list) {
+    if (item?.id && !seen.has(item.id)) {
+      seen.add(item.id);
+      result.push(item);
+    }
+  }
+  return result;
+}
+
 export function mutateLiveProducts(newProducts: Product[]) {
-  cachedProducts = newProducts;
+  cachedProducts = deduplicateProducts(newProducts);
   listeners.forEach(l => l());
 }
 
@@ -21,8 +33,9 @@ export function useLiveProducts() {
       const res = await fetch('/api/products');
       const data = await res.json();
       if (data.success && Array.isArray(data.products) && data.products.length > 0) {
-        cachedProducts = data.products;
-        setProducts(data.products);
+        const unique = deduplicateProducts(data.products);
+        cachedProducts = unique;
+        setProducts(unique);
         listeners.forEach(l => l());
       }
     } catch (err) {

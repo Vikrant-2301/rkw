@@ -20,35 +20,61 @@ let memoryProducts: Product[] = PRODUCTS.map(p => ({
 export async function GET() {
   try {
     const productsCol = await getProductsCollection();
-    let dbProducts = (await productsCol.find({}).toArray()) as unknown as Product[];
+    let rawDbProducts = await productsCol.find({}).toArray();
 
-    // Auto-seed if database collection is empty
-    if (dbProducts.length === 0) {
-      console.log('Seeding products collection from PRODUCTS data...');
-      await productsCol.insertMany(
-        memoryProducts.map(p => ({
-          ...p,
-          updatedAt: new Date(),
-        }))
-      );
-      dbProducts = (await productsCol.find({}).toArray()) as unknown as Product[];
+    // Auto-clean any duplicate product documents in MongoDB by `id`
+    const seenById = new Map<string, any>();
+    const duplicateObjectIds: any[] = [];
+
+    for (const doc of rawDbProducts) {
+      const pid = String(doc.id || '');
+      if (!pid) continue;
+      if (!seenById.has(pid)) {
+        seenById.set(pid, doc);
+      } else {
+        duplicateObjectIds.push(doc._id);
+      }
     }
 
-    if (Array.isArray(dbProducts) && dbProducts.length > 0) {
-      // Sync any newly added products from PRODUCTS array into database
-      const existingIds = new Set(dbProducts.map(p => p.id));
-      const missingProducts = PRODUCTS.filter(p => !existingIds.has(p.id));
-      if (missingProducts.length > 0) {
-        console.log(`Syncing ${missingProducts.length} new products into database...`);
-        await productsCol.insertMany(
-          missingProducts.map(p => ({
-            ...p,
-            updatedAt: new Date(),
-          }))
-        );
-        dbProducts = (await productsCol.find({}).toArray()) as unknown as Product[];
-      }
+    if (duplicateObjectIds.length > 0) {
+      console.log(`Removing ${duplicateObjectIds.length} duplicate product documents from MongoDB...`);
+      await productsCol.deleteMany({ _id: { $in: duplicateObjectIds } });
+    }
 
+    // Idempotent upsert for any products missing from MongoDB (safe against concurrent requests)
+    const existingIds = new Set(seenById.keys());
+    const missingProducts = PRODUCTS.filter(p => !existingIds.has(p.id));
+    if (missingProducts.length > 0) {
+      console.log(`Syncing ${missingProducts.length} products into database via upsert...`);
+      await productsCol.bulkWrite(
+        missingProducts.map(p => ({
+          updateOne: {
+            filter: { id: p.id },
+            update: {
+              $setOnInsert: {
+                ...p,
+                updatedAt: new Date(),
+              },
+            },
+            upsert: true,
+          },
+        })),
+        { ordered: false }
+      );
+      rawDbProducts = await productsCol.find({}).toArray();
+    }
+
+    // Build deduplicated product list
+    const uniqueMap = new Map<string, Product>();
+    for (const doc of rawDbProducts) {
+      const p = doc as unknown as Product;
+      if (p.id && !uniqueMap.has(p.id)) {
+        uniqueMap.set(p.id, p);
+      }
+    }
+    const dbProducts = Array.from(uniqueMap.values());
+
+    if (dbProducts.length > 0) {
       // Sync memory cache
       memoryProducts = dbProducts
         .map(p => ({
@@ -61,8 +87,7 @@ export async function GET() {
         }))
         .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
 
-      dbProducts.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
-      return NextResponse.json({ success: true, products: dbProducts });
+      return NextResponse.json({ success: true, products: memoryProducts });
     }
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
