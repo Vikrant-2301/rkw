@@ -166,7 +166,7 @@ export const CartDrawer: React.FC = () => {
                   <FiTag className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A09585] w-4 h-4" />
                   <input
                     type="text"
-                    placeholder="Coupon code (e.g. RKW10)"
+                    placeholder="Enter coupon code"
                     value={inputCoupon}
                     onChange={e => setInputCoupon(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#D0C8B8] bg-white focus:outline-none focus:border-[#0E2A47] text-[#1C1A16] uppercase font-medium"

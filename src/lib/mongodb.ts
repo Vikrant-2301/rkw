@@ -1,39 +1,41 @@
 import { MongoClient, Db, Collection } from 'mongodb';
 
-const uri =
-  process.env.MONGODB_URI ||
-  'mongodb+srv://kingsaksham90_db_user:Saksham123@lpure.2leoslo.mongodb.net/rkw?appName=Lpure';
+const uri = process.env.MONGODB_URI || '';
 const dbName = process.env.MONGODB_DB || 'rkw';
-
-let client: MongoClient;
-let clientPromise: Promise<MongoClient>;
 
 declare global {
   // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
 }
 
-if (process.env.NODE_ENV === 'development') {
+function getClientPromise(): Promise<MongoClient> {
+  if (!uri) {
+    return Promise.reject(new Error('MONGODB_URI environment variable is not configured.'));
+  }
+
+  if (process.env.NODE_ENV === 'development') {
+    if (!global._mongoClientPromise) {
+      const client = new MongoClient(uri, {
+        serverSelectionTimeoutMS: 8000,
+        connectTimeoutMS: 10000,
+      });
+      global._mongoClientPromise = client.connect();
+    }
+    return global._mongoClientPromise;
+  }
+
   if (!global._mongoClientPromise) {
-    client = new MongoClient(uri, {
+    const client = new MongoClient(uri, {
       serverSelectionTimeoutMS: 8000,
       connectTimeoutMS: 10000,
     });
     global._mongoClientPromise = client.connect();
   }
-  clientPromise = global._mongoClientPromise!;
-} else {
-  client = new MongoClient(uri, {
-    serverSelectionTimeoutMS: 8000,
-    connectTimeoutMS: 10000,
-  });
-  clientPromise = client.connect();
+  return global._mongoClientPromise;
 }
 
-export default clientPromise;
-
 export async function getDatabase(): Promise<Db> {
-  const client = await clientPromise;
+  const client = await getClientPromise();
   return client.db(dbName);
 }
 

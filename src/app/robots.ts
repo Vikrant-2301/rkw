@@ -7,7 +7,6 @@ export default function robots(): MetadataRoute.Robots {
     '/',
     '/shop',
     '/stores',
-    '/shelf',
     '/process',
     '/about',
     '/lab-reports',

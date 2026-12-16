@@ -118,16 +118,30 @@ export default function AdminPage() {
   const [productViewMode, setProductViewMode] = useState<'grid' | 'list'>('grid');
   const [quickStockUpdatingId, setQuickStockUpdatingId] = useState<string | null>(null);
 
-  // Check existing session
+  // Check existing server-side session
   useEffect(() => {
-    const saved = localStorage.getItem('rkw_admin_auth');
-    if (saved === 'true') {
-      setIsAuthenticated(true);
-    }
+    let active = true;
+    fetch('/api/admin/auth')
+      .then(res => {
+        if (!active) return;
+        if (res.ok) {
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+          localStorage.removeItem('rkw_admin_auth');
+        }
+      })
+      .catch(() => {
+        if (active) setIsAuthenticated(false);
+      });
+
     const savedView = localStorage.getItem('rkw_admin_product_view');
     if (savedView === 'list' || savedView === 'grid') {
       setProductViewMode(savedView);
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -222,6 +236,10 @@ export default function AdminPage() {
       if (orderSearch.trim()) url.searchParams.set('search', orderSearch.trim());
 
       const res = await fetch(url.toString());
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (data.success && Array.isArray(data.orders)) {
         setOrders(data.orders);
@@ -254,6 +272,10 @@ export default function AdminPage() {
     setCouponsLoading(true);
     try {
       const res = await fetch('/api/coupons');
+      if (res.status === 401) {
+        setIsAuthenticated(false);
+        return;
+      }
       const data = await res.json();
       if (data.success && Array.isArray(data.coupons)) {
         setCoupons(data.coupons);
@@ -987,7 +1009,7 @@ export default function AdminPage() {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3 text-xs pt-0.5">
+                          <div className="flex items-center gap-3 text-xs pt-0.5 flex-wrap">
                             <span className="font-semibold text-[#1C1A16] text-sm">{order.customerName}</span>
                             <span className="text-[#8A7E6E]">·</span>
                             <span className="text-[#5A5248] uppercase tracking-wider font-semibold text-[11px]">

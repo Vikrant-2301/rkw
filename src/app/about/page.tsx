@@ -162,27 +162,14 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="mt-12 sm:mt-20 relative w-full aspect-[4/3] sm:aspect-[16/9] lg:aspect-[2.35/1] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg border border-[#E8E0D0]">
-            <Image
-              src="/images/RKW Mustard Oil Rustic Press Setting.png"
-              alt="Traditional cold-press extraction at Ramesh Kolhu Wale"
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover"
+          <div className="mt-12 sm:mt-20 relative w-full aspect-video overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg border border-[#E8E0D0] bg-[#08192B]">
+            <iframe
+              src={`https://www.youtube.com/embed/${SITE_CONFIG.social.mainStoryVideo.youtubeId}?rel=0`}
+              title={SITE_CONFIG.social.mainStoryVideo.title}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1C30]/80 via-[#0A1C30]/10 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 sm:bottom-8 sm:left-9 sm:right-9">
-              <p className="text-[#F5E6B0] uppercase tracking-[0.2em] text-[10px] sm:text-xs mb-1.5 sm:mb-2">
-                Our heritage. Our everyday work.
-              </p>
-              <p className="text-white font-serif text-lg sm:text-3xl leading-snug max-w-xl">
-                The art of doing things the traditional way.
-              </p>
-            </div>
-            <span className="absolute top-3 right-3 sm:top-6 sm:right-6 bg-white/10 backdrop-blur border border-white/30 rounded-full px-3 py-1.5 text-white text-[9px] sm:text-[10px] tracking-[0.18em]">
-              DELHI NCR · INDIA
-            </span>
           </div>
         </div>
       </section>
@@ -268,10 +255,10 @@ export default function AboutPage() {
                 reaches your kitchen is as close to the seed as possible.
               </p>
               <Link
-                href="/shelf"
+                href="/shop"
                 className="inline-flex items-center gap-2.5 mt-8 text-[#F5E6B0] uppercase tracking-[0.16em] text-xs font-semibold border-b border-[#F5E6B0]/50 pb-2 hover:text-white hover:border-white transition-colors"
               >
-                Explore the 3D shelf
+                Explore our collection
                 <FiArrowUpRight className="w-4 h-4" />
               </Link>
             </div>

@@ -6,7 +6,9 @@ import Image from 'next/image';
 import { Product } from '@/types';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useCart } from '@/context/CartContext';
+import { SITE_CONFIG } from '@/config/site';
 import { FiShoppingBag, FiCheck, FiPlus, FiSlash } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 
 interface ProductCardProps {
   product: Product;
@@ -110,10 +112,24 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product: initialProduc
         {/* Desktop Quick add overlay */}
         <div className="hidden sm:block absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
           {isOutOfStock ? (
-            <div className="w-full py-2.5 rounded-lg text-xs font-semibold bg-red-950/80 backdrop-blur text-red-200 border border-red-500/40 text-center shadow-md flex items-center justify-center gap-1.5">
-              <FiSlash className="w-3.5 h-3.5" />
-              <span>Currently Out of Stock</span>
-            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                window.open(
+                  `https://wa.me/${SITE_CONFIG.contact.whatsappRaw}?text=${encodeURIComponent(
+                    `Hello Ramesh Kolhu Wale! Please alert me on WhatsApp when ${product.name} is back in stock.`
+                  )}`,
+                  '_blank',
+                  'noopener,noreferrer'
+                );
+              }}
+              className="w-full py-2.5 rounded-lg text-xs font-semibold bg-[#25D366] hover:bg-[#1ebe5d] text-white text-center shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <FaWhatsapp className="w-3.5 h-3.5" />
+              <span>Notify When Back in Stock</span>
+            </button>
           ) : (
             <button
               onClick={handleAddToCart}

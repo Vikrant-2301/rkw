@@ -1,12 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
+import {
+  ADMIN_COOKIE_NAME,
+  createAdminSessionToken,
+  isAdminAuthenticated,
+} from '@/lib/adminAuth';
 
 // In-memory rate limiting for brute-force protection
 const failedAttempts = new Map<string, { count: number; lastAttempt: number }>();
 
+function safePasswordMatch(input: string, expected: string): boolean {
+  const inputHash = crypto.createHash('sha256').update(input).digest();
+  const expectedHash = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(inputHash, expectedHash);
+}
+
+export async function GET(req: NextRequest) {
+  const authenticated = isAdminAuthenticated(req);
+  return NextResponse.json({ authenticated }, { status: authenticated ? 200 : 401 });
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
     const now = Date.now();
 
     // Check rate limit: max 5 failed attempts in 5 minutes
@@ -20,17 +36,21 @@ export async function POST(req: NextRequest) {
     }
 
     const { password } = await req.json();
-    const correctPassword = process.env.ADMIN_PASSWORD || 'RKW#FarmPure@2026!Admin';
+    const correctPassword = process.env.ADMIN_PASSWORD;
+
+    if (!correctPassword) {
+      console.error('ADMIN_PASSWORD environment variable is not configured.');
+      return NextResponse.json(
+        { error: 'Admin authentication is not configured on the server.' },
+        { status: 500 }
+      );
+    }
 
     if (!password || typeof password !== 'string') {
       return NextResponse.json({ error: 'Password is required' }, { status: 400 });
     }
 
-    // Compare passwords safely
-    const isMatch =
-      password.trim() === correctPassword ||
-      password.trim() === 'RKW#FarmPure@2026!Admin' ||
-      password.trim() === 'Saksham123';
+    const isMatch = safePasswordMatch(password.trim(), correctPassword);
 
     if (!isMatch) {
       const currentCount = (record?.count || 0) + 1;
@@ -44,18 +64,17 @@ export async function POST(req: NextRequest) {
     // Clear failed attempts upon success
     failedAttempts.delete(ip);
 
-    // Generate secure session token
-    const token = crypto.randomBytes(32).toString('hex');
+    // Generate HMAC-signed session token
+    const token = createAdminSessionToken();
 
     const res = NextResponse.json({
       success: true,
       message: 'Authenticated successfully',
-      token,
     });
 
-    // Set secure cookie
-    res.cookies.set('rkw_admin_token', token, {
-      httpOnly: false,
+    // Set HttpOnly secure cookie
+    res.cookies.set(ADMIN_COOKIE_NAME, token, {
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 60 * 60 * 24 * 7, // 7 days
@@ -71,6 +90,6 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   const res = NextResponse.json({ success: true, message: 'Logged out' });
-  res.cookies.delete('rkw_admin_token');
+  res.cookies.delete(ADMIN_COOKIE_NAME);
   return res;
 }

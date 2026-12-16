@@ -47,7 +47,7 @@ export const Navbar: React.FC = () => {
   const navLinks = [
     { href: '/shop', label: 'Shop' },
     { href: '/stores', label: 'Find Unit' },
-    { href: '/shelf', label: 'Virtual Shelf' },
+    { href: '/track', label: 'Track Order' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
   ];

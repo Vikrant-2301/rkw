@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getProductsCollection } from '@/lib/mongodb';
 import { PRODUCTS } from '@/data/products';
 import { Product } from '@/types';
+import { requireAdmin } from '@/lib/adminAuth';
 
 // In-memory store fallback so stock and pricing changes always persist in memory even if DB is unavailable
 let memoryProducts: Product[] = PRODUCTS.map(p => ({
@@ -88,6 +89,9 @@ export async function GET() {
 }
 
 export async function PUT(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const body = await req.json();
     const {

@@ -213,24 +213,50 @@ export function ProductDetailClient({ initialSlug }: { initialSlug?: string }) {
 
           {/* Out of Stock Warning Banners */}
           {isProductOutOfStock ? (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3 text-red-800">
-              <FiAlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-sm">Product Currently Out of Stock</p>
-                <p className="text-xs text-red-700 mt-0.5">
-                  This product is temporarily sold out online. Please visit our live Delhi NCR Units or message us on WhatsApp for fresh batch dates.
-                </p>
+            <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-red-800">
+              <div className="flex items-start gap-3">
+                <FiAlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-sm">Product Currently Out of Stock</p>
+                  <p className="text-xs text-red-700 mt-0.5">
+                    This product is temporarily sold out online. Get notified on WhatsApp as soon as a fresh batch is pressed!
+                  </p>
+                </div>
               </div>
+              <a
+                href={`https://wa.me/${SITE_CONFIG.contact.whatsappRaw}?text=${encodeURIComponent(
+                  `Hello Ramesh Kolhu Wale! Please alert me on WhatsApp when ${product.name} is back in stock.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-bold rounded-full shrink-0 transition-colors"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                <span>Notify Me on WhatsApp</span>
+              </a>
             </div>
           ) : isSelectedVolumeOutOfStock ? (
-            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3 text-amber-900">
-              <FiAlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold text-xs">Selected Size Out of Stock</p>
-                <p className="text-[11px] text-amber-800 mt-0.5">
-                  <strong>{selectedVolume.size}</strong> is currently out of stock. Please select another available size below or inquire on WhatsApp.
-                </p>
+            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-900">
+              <div className="flex items-start gap-3">
+                <FiAlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-xs">Selected Size Out of Stock</p>
+                  <p className="text-[11px] text-amber-800 mt-0.5">
+                    <strong>{selectedVolume.size}</strong> is currently out of stock. Select another size or get a WhatsApp alert when it returns.
+                  </p>
+                </div>
               </div>
+              <a
+                href={`https://wa.me/${SITE_CONFIG.contact.whatsappRaw}?text=${encodeURIComponent(
+                  `Hello Ramesh Kolhu Wale! Please notify me on WhatsApp when ${product.name} (${selectedVolume.size}) is back in stock.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#25D366] hover:bg-[#1ebe5d] text-white text-[11px] font-bold rounded-full shrink-0 transition-colors"
+              >
+                <FaWhatsapp className="w-3.5 h-3.5" />
+                <span>Back-in-Stock Alert</span>
+              </a>
             </div>
           ) : null}
 

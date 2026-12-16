@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
@@ -44,8 +44,12 @@ interface FinalOrderSnapshot {
   }>;
 }
 
+const SAVED_CUSTOMER_KEY = 'rkw_saved_customer';
+
 export default function CheckoutPage() {
   const { cart, subtotal, discount, shippingFee, total, clearCart, couponCode } = useCart();
+
+  const [hasSavedAutofill, setHasSavedAutofill] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -57,6 +61,47 @@ export default function CheckoutPage() {
     pincode: '110034',
     notes: '',
   });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SAVED_CUSTOMER_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && (parsed.name || parsed.phone || parsed.address)) {
+          setFormData(prev => ({
+            ...prev,
+            name: parsed.name || prev.name,
+            phone: parsed.phone || prev.phone,
+            email: parsed.email || prev.email,
+            address: parsed.address || prev.address,
+            city: parsed.city || prev.city,
+            state: parsed.state || prev.state,
+            pincode: parsed.pincode || prev.pincode,
+          }));
+          setHasSavedAutofill(true);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const clearSavedCustomer = () => {
+    try {
+      localStorage.removeItem(SAVED_CUSTOMER_KEY);
+    } catch {}
+    setHasSavedAutofill(false);
+    setFormData({
+      name: '',
+      phone: '',
+      email: '',
+      address: '',
+      city: 'New Delhi',
+      state: 'Delhi',
+      pincode: '110034',
+      notes: '',
+    });
+  };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -70,6 +115,12 @@ export default function CheckoutPage() {
     const cleanPhone = formData.phone.replace(/[^0-9]/g, '');
     if (cleanPhone.length < 10) {
       setErrorMessage('Please enter a valid 10-digit mobile number so customer care can call you.');
+      return;
+    }
+
+    const cleanEmail = formData.email.trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMessage('Please enter a valid email address to receive your order confirmation.');
       return;
     }
 
@@ -114,6 +165,22 @@ export default function CheckoutPage() {
         throw new Error(data.error || 'Failed to place order. Please check details and try again.');
       }
 
+      // Save customer details for repeat-order autofill
+      try {
+        localStorage.setItem(
+          SAVED_CUSTOMER_KEY,
+          JSON.stringify({
+            name: formData.name.trim(),
+            phone: formData.phone.trim(),
+            email: formData.email.trim(),
+            address: formData.address.trim(),
+            city: formData.city.trim(),
+            state: formData.state.trim(),
+            pincode: formData.pincode.trim(),
+          })
+        );
+      } catch {}
+
       setCompletedOrder({
         orderId: data.orderId,
         orderDate: data.date,
@@ -125,10 +192,10 @@ export default function CheckoutPage() {
         state: formData.state.trim(),
         pincode: formData.pincode.trim(),
         notes: formData.notes.trim(),
-        subtotal,
-        shippingFee,
-        discount,
-        total,
+        subtotal: typeof data.subtotal === 'number' ? data.subtotal : subtotal,
+        shippingFee: typeof data.shippingFee === 'number' ? data.shippingFee : shippingFee,
+        discount: typeof data.discount === 'number' ? data.discount : discount,
+        total: typeof data.total === 'number' ? data.total : total,
         items: itemsPayload,
       });
 
@@ -454,10 +521,24 @@ export default function CheckoutPage() {
         {/* Left: Customer & Delivery Details */}
         <div className="lg:col-span-7 space-y-6">
           <div className="bg-[#FAF8F3] p-5 sm:p-7 rounded-2xl border border-[#E8E0D0] space-y-4 sm:space-y-5 shadow-xs">
-            <h3 className="font-serif text-lg text-[#0E2A47] font-semibold flex items-center gap-2.5">
-              <FiTruck className="text-[#0E2A47]" />
-              <span>Customer &amp; Delivery Destination</span>
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-serif text-lg text-[#0E2A47] font-semibold flex items-center gap-2.5">
+                <FiTruck className="text-[#0E2A47]" />
+                <span>Customer &amp; Delivery Destination</span>
+              </h3>
+              {hasSavedAutofill && (
+                <div className="flex items-center gap-2 text-[11px] bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-full border border-emerald-200">
+                  <span>✓ Saved details auto-filled</span>
+                  <button
+                    type="button"
+                    onClick={clearSavedCustomer}
+                    className="font-bold underline hover:text-emerald-950 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
               <div>
@@ -490,10 +571,11 @@ export default function CheckoutPage() {
 
             <div className="text-xs">
               <label className="block text-[#5A5248] font-medium uppercase tracking-wider mb-1.5">
-                Email Address (for order receipt &amp; dispatch updates)
+                Email Address (for order receipt &amp; dispatch updates) <span className="text-red-500">*</span>
               </label>
               <input
                 type="email"
+                required
                 placeholder="name@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}

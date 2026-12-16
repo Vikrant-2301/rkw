@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getOrdersCollection } from '@/lib/mongodb';
+import { getOrdersCollection, getProductsCollection, getCouponsCollection } from '@/lib/mongodb';
 import { syncOrderToGoogleSheet } from '@/lib/googleSheet';
 import { sendOrderEmails } from '@/lib/email';
+import { requireAdmin } from '@/lib/adminAuth';
+import { PRODUCTS } from '@/data/products';
+import { Product } from '@/types';
+
+const FREE_SHIPPING_THRESHOLD = 799;
+const STANDARD_SHIPPING_FEE = 100;
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,18 +25,22 @@ export async function POST(req: NextRequest) {
       state = 'Delhi',
       pincode = '110034',
       items = [],
-      subtotal = 0,
-      discount = 0,
-      shippingFee = 0,
-      total = 0,
       paymentMethod = 'Pay on Delivery / Call Confirmation',
       couponCode = '',
       notes = '',
     } = body;
 
-    if (!customerName || !phone || !address || items.length === 0) {
+    if (!customerName || !phone || !address || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { error: 'Missing required customer details or cart items' },
+        { status: 400 }
+      );
+    }
+
+    const cleanEmail = String(email || '').trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid email address to receive your order confirmation.' },
         { status: 400 }
       );
     }
@@ -39,7 +53,146 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Generate unique human-readable Order ID: RKW-YYYY-XXXXXX
+    // Load authoritative product catalog from MongoDB (with static fallback)
+    let catalog: Product[] = PRODUCTS;
+    try {
+      const productsCol = await getProductsCollection();
+      const dbProducts = (await productsCol.find({}).toArray()) as unknown as Product[];
+      if (Array.isArray(dbProducts) && dbProducts.length > 0) {
+        catalog = dbProducts;
+      }
+    } catch (err) {
+      console.warn('Could not fetch products from DB during order validation, using fallback:', err);
+    }
+
+    // Recompute items, prices, stock, and subtotal strictly on the server
+    const verifiedItems: Array<{
+      id: string;
+      name: string;
+      size: string;
+      quantity: number;
+      price: number;
+      image?: string;
+    }> = [];
+
+    let serverSubtotal = 0;
+
+    for (const reqItem of items) {
+      const productId = String(reqItem?.id || '').trim();
+      const size = String(reqItem?.size || '').trim();
+      const qty = Math.floor(Number(reqItem?.quantity));
+
+      if (!productId || !Number.isFinite(qty) || qty < 1 || qty > 100) {
+        return NextResponse.json(
+          { error: 'Invalid item or quantity in cart.' },
+          { status: 400 }
+        );
+      }
+
+      const product = catalog.find(p => p.id === productId);
+      if (!product) {
+        return NextResponse.json(
+          { error: `Product not found in catalog.` },
+          { status: 400 }
+        );
+      }
+
+      if (product.inStock === false) {
+        return NextResponse.json(
+          { error: `${product.name} is currently out of stock.` },
+          { status: 400 }
+        );
+      }
+
+      const volume = (product.volumes || []).find(v => v.size === size) || product.volumes?.[0];
+      if (!volume) {
+        return NextResponse.json(
+          { error: `Selected size for ${product.name} is unavailable.` },
+          { status: 400 }
+        );
+      }
+
+      if (volume.inStock === false) {
+        return NextResponse.json(
+          { error: `${product.name} (${volume.size}) is currently out of stock.` },
+          { status: 400 }
+        );
+      }
+
+      const unitPrice = Number(volume.price);
+      serverSubtotal += unitPrice * qty;
+
+      verifiedItems.push({
+        id: product.id,
+        name: product.name,
+        size: volume.size,
+        quantity: qty,
+        price: unitPrice,
+        image: product.image,
+      });
+    }
+
+    // Validate coupon strictly on the server against admin-controlled MongoDB coupons
+    const cleanCouponCode = String(couponCode || '').trim().toUpperCase();
+    let serverDiscount = 0;
+
+    if (cleanCouponCode) {
+      const couponsCol = await getCouponsCollection();
+      const coupon = await couponsCol.findOne({ code: cleanCouponCode });
+
+      if (!coupon || !coupon.isActive) {
+        return NextResponse.json(
+          { error: 'The applied coupon code is invalid or inactive.' },
+          { status: 400 }
+        );
+      }
+
+      if (coupon.expiryDate) {
+        const expDate = new Date(coupon.expiryDate);
+        expDate.setHours(23, 59, 59, 999);
+        if (new Date() > expDate) {
+          return NextResponse.json(
+            { error: 'The applied coupon code has expired.' },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (coupon.usageLimit && typeof coupon.usageLimit === 'number') {
+        if ((coupon.usageCount || 0) >= coupon.usageLimit) {
+          return NextResponse.json(
+            { error: 'The applied coupon has reached its usage limit.' },
+            { status: 400 }
+          );
+        }
+      }
+
+      if (coupon.minOrderValue && serverSubtotal < Number(coupon.minOrderValue)) {
+        return NextResponse.json(
+          { error: `Minimum order of ₹${coupon.minOrderValue} required for coupon ${cleanCouponCode}.` },
+          { status: 400 }
+        );
+      }
+
+      if (coupon.discountType === 'percentage') {
+        serverDiscount = Math.round((serverSubtotal * Number(coupon.discountValue)) / 100);
+        if (coupon.maxDiscountCap && Number(coupon.maxDiscountCap) > 0) {
+          serverDiscount = Math.min(serverDiscount, Number(coupon.maxDiscountCap));
+        }
+      } else {
+        serverDiscount = Math.min(serverSubtotal, Number(coupon.discountValue));
+      }
+    }
+
+    const serverShippingFee = serverSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
+    const serverTotal = Math.max(0, serverSubtotal - serverDiscount + serverShippingFee);
+
+    const finalAddress = String(address).trim();
+    const finalCity = String(city).trim();
+    const finalState = String(state).trim();
+    const finalPincode = String(pincode).trim();
+
+    // Generate unique human-readable Order ID: RKW-YYYYMMDD-XXXXXX
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randomHex = Math.floor(100000 + Math.random() * 900000).toString();
     const orderId = `RKW-${dateStr}-${randomHex}`;
@@ -54,31 +207,28 @@ export async function POST(req: NextRequest) {
       hour12: true,
     });
 
-    // Create item summary string for Google Sheet & notifications
-    const itemsSummary = items
-      .map((it: { name: string; size?: string; quantity: number; price: number }) => {
-        return `${it.name} (${it.size || 'Standard'}) x${it.quantity} @ ₹${it.price}`;
-      })
+    const itemsSummary = verifiedItems
+      .map(it => `${it.name} (${it.size}) x${it.quantity} @ ₹${it.price}`)
       .join('; ');
 
     const newOrder = {
       orderId,
-      customerName,
-      phone,
-      email: email || '',
-      address,
-      city,
-      state,
-      pincode,
-      items,
+      customerName: String(customerName).trim(),
+      phone: String(phone).trim(),
+      email: cleanEmail,
+      address: finalAddress,
+      city: finalCity,
+      state: finalState,
+      pincode: finalPincode,
+      items: verifiedItems,
       itemsSummary,
-      subtotal: Number(subtotal),
-      discount: Number(discount),
-      shippingFee: Number(shippingFee),
-      total: Number(total),
-      paymentMethod,
-      couponCode: couponCode ? String(couponCode).toUpperCase() : '',
-      notes,
+      subtotal: serverSubtotal,
+      discount: serverDiscount,
+      shippingFee: serverShippingFee,
+      total: serverTotal,
+      paymentMethod: String(paymentMethod),
+      couponCode: cleanCouponCode,
+      notes: String(notes || '').trim(),
       status: 'pending_confirmation',
       createdAt: new Date(),
       dateFormatted: formattedDate,
@@ -86,25 +236,24 @@ export async function POST(req: NextRequest) {
       emailsDispatched: false,
     };
 
-    // 1. Save to MongoDB Database (Collection: orders in DB: rkw)
+    // 1. Save to MongoDB Database
     const ordersCol = await getOrdersCollection();
     await ordersCol.insertOne(newOrder);
 
-    // Track coupon usage if a coupon was used
-    if (couponCode) {
+    // 2. Track coupon usage if a valid coupon was used
+    if (cleanCouponCode) {
       try {
-        const { getCouponsCollection } = await import('@/lib/mongodb');
         const couponsCol = await getCouponsCollection();
         await couponsCol.updateOne(
-          { code: String(couponCode).toUpperCase() },
+          { code: cleanCouponCode },
           {
             $inc: { usageCount: 1 },
             $push: {
               usedBy: {
                 orderId,
-                customerName,
+                customerName: newOrder.customerName,
                 phone: cleanPhone,
-                discountAmount: Number(discount) || 0,
+                discountAmount: serverDiscount,
                 usedAt: new Date(),
               },
             } as any,
@@ -115,81 +264,92 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. Sync to Google Sheet (non-blocking)
-    syncOrderToGoogleSheet({
-      orderId,
-      date: formattedDate,
-      customerName,
-      phone,
-      email,
-      address,
-      city,
-      state,
-      pincode,
-      itemsSummary,
-      subtotal: Number(subtotal),
-      shippingFee: Number(shippingFee),
-      total: Number(total),
-      paymentMethod,
-      status: 'Pending Confirmation',
-      notes,
-    })
-      .then(async res => {
-        if (res.success) {
-          await ordersCol.updateOne({ orderId }, { $set: { googleSheetSynced: true } });
-        }
-      })
-      .catch(err => {
-        console.error('Background Google Sheet sync error:', err);
-      });
+    const sheetNotes = newOrder.notes;
 
-    // 3. Send Confirmation Emails to User & Store Admin (non-blocking)
-    sendOrderEmails({
-      orderId,
-      customerName,
-      phone,
-      email,
-      address,
-      city,
-      state,
-      pincode,
-      items: items.map((it: { name: string; size?: string; quantity: number; price: number }) => ({
-        name: it.name,
-        size: it.size || 'Standard',
-        quantity: it.quantity,
-        price: it.price,
-        total: it.quantity * it.price,
-      })),
-      subtotal: Number(subtotal),
-      shippingFee: Number(shippingFee),
-      total: Number(total),
-      paymentMethod,
-      date: formattedDate,
-    })
-      .then(async res => {
-        await ordersCol.updateOne(
-          { orderId },
-          { $set: { emailsDispatched: res.customerSent || res.adminSent } }
-        );
-      })
-      .catch(err => {
-        console.error('Background email dispatch error:', err);
-      });
+    // 3. Await Google Sheet sync & Email notifications concurrently so serverless runtimes complete them reliably
+    const [sheetResult, emailResult] = await Promise.allSettled([
+      syncOrderToGoogleSheet({
+        orderId,
+        date: formattedDate,
+        customerName: newOrder.customerName,
+        phone: newOrder.phone,
+        email: cleanEmail,
+        address: newOrder.address,
+        city: newOrder.city,
+        state: newOrder.state,
+        pincode: newOrder.pincode,
+        itemsSummary,
+        subtotal: serverSubtotal,
+        shippingFee: serverShippingFee,
+        total: serverTotal,
+        paymentMethod: newOrder.paymentMethod,
+        status: 'Pending Confirmation',
+        notes: sheetNotes,
+      }),
+      sendOrderEmails({
+        orderId,
+        customerName: newOrder.customerName,
+        phone: newOrder.phone,
+        email: cleanEmail,
+        address: newOrder.address,
+        city: newOrder.city,
+        state: newOrder.state,
+        pincode: newOrder.pincode,
+        items: verifiedItems.map(it => ({
+          name: it.name,
+          size: it.size,
+          quantity: it.quantity,
+          price: it.price,
+          total: it.quantity * it.price,
+        })),
+        subtotal: serverSubtotal,
+        discount: serverDiscount,
+        couponCode: cleanCouponCode,
+        shippingFee: serverShippingFee,
+        total: serverTotal,
+        paymentMethod: newOrder.paymentMethod,
+        date: formattedDate,
+      }),
+    ]);
+
+    const googleSheetSynced = sheetResult.status === 'fulfilled' && Boolean(sheetResult.value?.success);
+    const emailRes = emailResult.status === 'fulfilled' ? emailResult.value : { customerSent: false, adminSent: false };
+    const emailsDispatched = Boolean(emailRes.customerSent || emailRes.adminSent);
+
+    await ordersCol.updateOne(
+      { orderId },
+      {
+        $set: {
+          googleSheetSynced,
+          emailsDispatched,
+          customerEmailSent: Boolean(emailRes.customerSent),
+          adminEmailSent: Boolean(emailRes.adminSent),
+        },
+      }
+    );
 
     return NextResponse.json({
       success: true,
       orderId,
       date: formattedDate,
+      subtotal: serverSubtotal,
+      discount: serverDiscount,
+      shippingFee: serverShippingFee,
+      total: serverTotal,
+      emailsDispatched,
       message: 'Your order has been accepted. Our customer care will contact you to confirm the order.',
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Failed to create order:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to process order. Please try again.' }, { status: 500 });
   }
 }
 
 export async function GET(req: NextRequest) {
+  const authError = requireAdmin(req);
+  if (authError) return authError;
+
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
@@ -202,11 +362,12 @@ export async function GET(req: NextRequest) {
     }
 
     if (search) {
+      const safeSearch = escapeRegex(search.trim());
       query.$or = [
-        { orderId: { $regex: search, $options: 'i' } },
-        { customerName: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { orderId: { $regex: safeSearch, $options: 'i' } },
+        { customerName: { $regex: safeSearch, $options: 'i' } },
+        { phone: { $regex: safeSearch, $options: 'i' } },
+        { email: { $regex: safeSearch, $options: 'i' } },
       ];
     }
 
@@ -221,6 +382,6 @@ export async function GET(req: NextRequest) {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Failed to fetch orders:', message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to fetch orders' }, { status: 500 });
   }
 }

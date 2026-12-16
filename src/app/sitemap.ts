@@ -32,12 +32,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.98,
     },
     {
-      url: `${baseUrl}/shelf`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.88,
-    },
-    {
       url: `${baseUrl}/process`,
       lastModified: now,
       changeFrequency: 'weekly',

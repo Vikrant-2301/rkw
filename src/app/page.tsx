@@ -6,6 +6,7 @@ import { Tiro_Devanagari_Hindi } from 'next/font/google';
 import { PRODUCTS } from '@/data/products';
 import { ProductCard } from '@/components/ProductCard';
 import { StoreLocatorSection } from '@/components/StoreLocatorSection';
+import { SocialVideosSection } from '@/components/SocialVideosSection';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { SITE_CONFIG } from '@/config/site';
@@ -645,6 +646,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ═══ SHORTS & VIDEOS ═══ */}
+      <SocialVideosSection />
 
       {/* ═══ UNITS ═══ */}
       <StoreLocatorSection id="find-store" />

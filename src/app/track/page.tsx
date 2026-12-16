@@ -9,23 +9,29 @@ import {
   FiPackage,
   FiClock,
   FiPhone,
+  FiMail,
   FiArrowRight,
-  FiAlertCircle
+  FiAlertCircle,
+  FiRefreshCw,
+  FiShoppingBag
 } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { SITE_CONFIG } from '@/config/site';
 import { Loader } from '@/components/ui/loader';
+import { useCart } from '@/context/CartContext';
+import { PRODUCTS } from '@/data/products';
 
 interface OrderData {
   orderId: string;
   customerName: string;
-  phone: string;
+  phone?: string;
   email?: string;
-  address: string;
+  address?: string;
   city: string;
   state: string;
   pincode: string;
   items: Array<{
+    id?: string;
     name: string;
     size: string;
     quantity: number;
@@ -38,10 +44,19 @@ interface OrderData {
 }
 
 export default function TrackOrderPage() {
+  const { addToCart, setIsCartOpen } = useCart();
+  const [mode, setMode] = useState<'order_id' | 'history'>('order_id');
   const [searchId, setSearchId] = useState('');
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<OrderData | null>(null);
   const [notFound, setNotFound] = useState(false);
+
+  // Order History Lookup state
+  const [lookupPhone, setLookupPhone] = useState('');
+  const [lookupEmail, setLookupEmail] = useState('');
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyOrders, setHistoryOrders] = useState<OrderData[] | null>(null);
+  const [historyError, setHistoryError] = useState('');
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,21 +97,232 @@ export default function TrackOrderPage() {
     }
   };
 
+  const handleHistoryLookup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setHistoryError('');
+    setHistoryOrders(null);
+    setHistoryLoading(true);
+
+    try {
+      const res = await fetch('/api/orders/lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          phone: lookupPhone.trim(),
+          email: lookupEmail.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setHistoryError(data.error || 'Could not look up order history.');
+      } else {
+        setHistoryOrders(data.orders || []);
+      }
+    } catch {
+      setHistoryError('Network error. Please try again.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const handleReorder = (ord: OrderData) => {
+    let addedAny = false;
+    for (const it of ord.items || []) {
+      const prod = PRODUCTS.find(
+        p => p.id === it.id || p.name.toLowerCase() === it.name.toLowerCase()
+      );
+      if (!prod || prod.inStock === false) continue;
+      const vol = prod.volumes.find(v => v.size === it.size) || prod.volumes[0];
+      if (!vol || vol.inStock === false) continue;
+      addToCart(prod, vol, Math.max(1, it.quantity || 1));
+      addedAny = true;
+    }
+    if (addedAny) {
+      setIsCartOpen(true);
+    }
+  };
+
   const currentStep = order ? getStatusStep(order.status) : 1;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 space-y-10">
       <div className="text-center space-y-3">
         <p className="text-xs font-semibold uppercase tracking-widest text-[#B8860B]">
-          Live Order Tracking
+          Live Order Tracking &amp; History
         </p>
         <h1 className="text-3xl sm:text-5xl font-serif text-[#1C1A16] font-normal">
           Track Your RKW Order
         </h1>
         <p className="text-sm text-[#706456] max-w-md mx-auto">
-          Enter your unique Order ID (received after placing your order or in your confirmation email).
+          Track an order by ID or look up your past orders using your mobile number and email address.
         </p>
       </div>
+
+      {/* Mode Switcher */}
+      <div className="flex justify-center">
+        <div className="inline-flex bg-[#FAF8F3] p-1.5 rounded-full border border-[#D0C8B8] shadow-xs">
+          <button
+            type="button"
+            onClick={() => setMode('order_id')}
+            className={`px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              mode === 'order_id'
+                ? 'bg-[#0E2A47] text-[#F5E6B0] shadow-xs'
+                : 'text-[#5A5248] hover:text-[#0E2A47]'
+            }`}
+          >
+            Track by Order ID
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('history')}
+            className={`px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              mode === 'history'
+                ? 'bg-[#0E2A47] text-[#F5E6B0] shadow-xs'
+                : 'text-[#5A5248] hover:text-[#0E2A47]'
+            }`}
+          >
+            My Order History (Phone &amp; Email)
+          </button>
+        </div>
+      </div>
+
+      {mode === 'history' && (
+        <div className="space-y-6">
+          <form onSubmit={handleHistoryLookup} className="max-w-2xl mx-auto bg-[#FAF8F3] p-5 sm:p-6 rounded-2xl border border-[#D0C8B8] shadow-sm space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#5A5248] mb-1">
+                  Mobile Number
+                </label>
+                <div className="relative">
+                  <FiPhone className="absolute left-3.5 top-3.5 text-[#8A7E6E] w-4 h-4" />
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 98112 54321"
+                    value={lookupPhone}
+                    onChange={(e) => setLookupPhone(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#D0C8B8] bg-white text-sm text-[#1C1A16] focus:outline-none focus:border-[#0E2A47]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#5A5248] mb-1">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <FiMail className="absolute left-3.5 top-3.5 text-[#8A7E6E] w-4 h-4" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="name@example.com"
+                    value={lookupEmail}
+                    onChange={(e) => setLookupEmail(e.target.value)}
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#D0C8B8] bg-white text-sm text-[#1C1A16] focus:outline-none focus:border-[#0E2A47]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {historyError && (
+              <p className="text-xs text-red-600 font-medium">{historyError}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={historyLoading}
+              className="w-full py-3 bg-[#0E2A47] hover:bg-[#163A60] text-[#F5E6B0] font-semibold text-xs sm:text-sm rounded-xl transition-all shadow-xs cursor-pointer flex items-center justify-center gap-2"
+            >
+              {historyLoading ? (
+                <>
+                  <Loader size={16} tone="light" />
+                  <span>Finding Your Orders...</span>
+                </>
+              ) : (
+                <>
+                  <FiSearch className="w-4 h-4" />
+                  <span>Find My Past Orders</span>
+                </>
+              )}
+            </button>
+          </form>
+
+          {historyOrders && historyOrders.length === 0 && (
+            <div className="max-w-xl mx-auto bg-amber-50 border border-amber-200 p-5 rounded-2xl text-center space-y-1.5">
+              <FiAlertCircle className="w-6 h-6 text-amber-600 mx-auto" />
+              <p className="text-sm font-semibold text-amber-900">No Matching Orders Found</p>
+              <p className="text-xs text-amber-700">
+                Make sure both the mobile number and email address match what you used at checkout.
+              </p>
+            </div>
+          )}
+
+          {historyOrders && historyOrders.length > 0 && (
+            <div className="space-y-4">
+              {historyOrders.map((ord) => (
+                <div key={ord.orderId} className="bg-[#FAF8F3] rounded-2xl p-5 sm:p-6 border border-[#E8E0D0] shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E8E0D0] pb-3">
+                    <div>
+                      <span className="font-mono font-bold text-sm text-[#0E2A47] bg-white px-2.5 py-1 rounded border border-[#D0C8B8]">
+                        #{ord.orderId}
+                      </span>
+                      <span className="text-xs text-[#8A7E6E] ml-2.5">
+                        {ord.dateFormatted || new Date(ord.createdAt).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EBF2F8] text-[#0E2A47]">
+                        {ord.status.replace(/_/g, ' ')}
+                      </span>
+                      <span className="font-serif font-bold text-lg text-[#0E2A47]">₹{ord.total}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs">
+                    {ord.items.map((it, idx) => (
+                      <div key={idx} className="flex justify-between text-[#1C1A16]">
+                        <span>
+                          {it.name} <span className="text-[#8A7E6E]">({it.size})</span> × {it.quantity}
+                        </span>
+                        <span className="font-semibold">₹{it.price * it.quantity}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E8E0D0]">
+                    <span className="text-[11px] text-[#5A5248]">
+                      Delivery: {ord.city}, {ord.pincode}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrder(ord);
+                          setMode('order_id');
+                        }}
+                        className="px-3.5 py-1.5 rounded-full border border-[#D0C8B8] bg-white hover:bg-[#EBF2F8] text-[#0E2A47] text-xs font-semibold cursor-pointer"
+                      >
+                        View Status
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleReorder(ord)}
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#0E2A47] hover:bg-[#163A60] text-[#F5E6B0] text-xs font-semibold cursor-pointer"
+                      >
+                        <FiRefreshCw className="w-3.5 h-3.5" />
+                        <span>Reorder Items</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {mode === 'order_id' && (
+      <>
 
       {/* Search Input Box */}
       <form onSubmit={handleTrack} className="max-w-xl mx-auto">
@@ -222,11 +448,13 @@ export default function TrackOrderPage() {
                 Delivering To
               </span>
               <p className="font-bold text-[#1C1A16] text-sm">{order.customerName}</p>
-              <p className="text-[#5A5248]">{order.address}</p>
+              {order.address && <p className="text-[#5A5248]">{order.address}</p>}
               <p className="text-[#5A5248]">{order.city}, {order.state} - {order.pincode}</p>
-              <p className="text-[#5A5248] pt-1">
-                Phone: <strong>{order.phone}</strong>
-              </p>
+              {order.phone && (
+                <p className="text-[#5A5248] pt-1">
+                  Phone: <strong>{order.phone}</strong>
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -267,6 +495,8 @@ export default function TrackOrderPage() {
             </Link>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

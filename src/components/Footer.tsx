@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FaWhatsapp } from 'react-icons/fa';
+import { FaWhatsapp, FaInstagram, FaYoutube } from 'react-icons/fa';
 import {
   FiPhone,
   FiMapPin,
@@ -45,7 +45,7 @@ const PRODUCT_LINKS = [
 const COMPANY_LINKS = [
   { href: '/stores', label: 'Find Nearest Unit' },
   { href: '/about', label: 'Our Story (Since 1981)' },
-  { href: '/shelf', label: '3D Virtual Shelf' },
+  { href: '/track', label: 'Track Order' },
   { href: '/shop', label: 'Shop All' },
   { href: '/contact', label: 'Contact & Visit' },
 ];
@@ -359,6 +359,28 @@ export const Footer: React.FC = () => {
                 <FiMapPin className="w-4 h-4 flex-shrink-0 mt-0.5 text-[#B8860B]" />
                 {stores.length} live units open across Delhi NCR
               </li>
+              <li className="pt-2 border-t border-white/5 flex items-center gap-2.5">
+                <a
+                  href={SITE_CONFIG.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Ramesh Kolhu Wale on Instagram"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-pink-600/80 text-white text-xs font-semibold transition-colors"
+                >
+                  <FaInstagram className="w-3.5 h-3.5" />
+                  <span>Instagram</span>
+                </a>
+                <a
+                  href={SITE_CONFIG.social.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Subscribe to Ramesh Kolhu Wale on YouTube"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-red-600/85 text-white text-xs font-semibold transition-colors"
+                >
+                  <FaYoutube className="w-3.5 h-3.5" />
+                  <span>YouTube</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
@@ -387,7 +409,6 @@ export const Footer: React.FC = () => {
           <div className="flex items-center gap-5">
             <Link href="/stores" className="hover:text-white transition-colors">Find Unit</Link>
             <Link href="/about" className="hover:text-white transition-colors">About</Link>
-            <Link href="/shelf" className="hover:text-white transition-colors">Virtual Shelf</Link>
             <Link href="/track" className="hover:text-white transition-colors">Track Order</Link>
             <Link href="/contact" className="hover:text-white transition-colors">Contact</Link>
           </div>
