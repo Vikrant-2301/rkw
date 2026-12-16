@@ -180,41 +180,35 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-24">
             <div>
               <p className="text-[11px] uppercase tracking-[0.25em] text-[#B8860B] font-bold mb-5">
-                Chapter 01 — The beginning
+                Since 1981
               </p>
               <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl leading-[1.08] font-normal">
-                It began with a <span className="italic text-[#0E2A47]">Kolhu.</span>
+                A Legacy of <span className="italic text-[#0E2A47]">Purity and Trust.</span>
               </h2>
               <div className="mt-8 w-20 h-px bg-[#B8860B]" />
               <p className="mt-5 text-sm leading-7 text-[#8A7E6E] max-w-xs">
-                A traditional way of extracting oil. A belief that has stayed with us for decades.
+                Built on family values, generations of hard work, and the trust of our customers.
               </p>
             </div>
 
             <div className="max-w-2xl">
               <p className="font-serif text-xl sm:text-3xl leading-[1.45] text-[#1C1A16] mb-8">
-                Back in 1981, Ramesh ji began cold-pressing indigenous mustard seeds for families in Delhi.
+                Our journey began in 1981 with a simple belief – every Indian family deserves pure, high-quality edible oils.
               </p>
 
               <div className="space-y-5 text-[#5A5248] text-[15px] sm:text-base leading-[1.9] font-light">
                 <p>
-                  In those days, the relationship between a household and the person who made its everyday
-                  essentials was a personal one. People knew where their food came from and valued the hands and
-                  experience behind it.
+                  Personally involved in every step from handpicking the finest mustard seeds to carefully assessing
+                  their quality, our hands-on approach and attention to detail laid the foundation for the purity and
+                  quality we stand for today.
                 </p>
                 <p>
-                  The work began with selecting mustard seeds, understanding their quality and using a traditional
-                  Kolhu to extract oil at a slow pace. There was no need to rush. The quality of the ingredients and
-                  the care taken at every step mattered most.
+                  Over the decades, we have evolved with modern manufacturing practices while staying true to the
+                  values that define us.
                 </p>
                 <p>
-                  Families returned, recommendations travelled from one household to another, and what began with a
-                  single traditional extraction unit gradually grew into a name recognised by customers across Delhi
-                  NCR.
-                </p>
-                <p>
-                  Today, Ramesh Kolhu Wale continues that tradition through its Units, bringing traditional
-                  cold-pressed oils and Bilona ghee to modern Indian households.
+                  For us, quality is more than a promise; it is a commitment built on family values, generations of hard
+                  work and the trust of our customers.
                 </p>
               </div>
 

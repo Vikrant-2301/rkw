@@ -29,6 +29,8 @@ export const SITE_CONFIG = {
     youtubeShorts: 'https://www.youtube.com/@rameshkolhuwale/shorts',
     youtubeVideos: 'https://www.youtube.com/@rameshkolhuwale/videos',
     youtubeHandle: '@rameshkolhuwale',
+    facebook: 'https://www.facebook.com/people/Ramesh-Kolhu-Wale-Rkw/61596926000680/',
+    facebookHandle: 'Ramesh Kolhu Wale',
     mainStoryVideo: {
       youtubeId: 'jZukuHcE9B8',
       title: 'RKW – Ramesh Kolhu Wale. A Legacy of Purity That Lives On',

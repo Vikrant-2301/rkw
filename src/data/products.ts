@@ -1200,6 +1200,64 @@ export const PRODUCTS: Product[] = [
       argemone: 'Negative',
       freeFattyAcid: '0.32%'
     }
+  },
+  {
+    id: 'pomace-olive-oil',
+    name: 'Pomace Olive Oil',
+    hindiName: 'पोमेस ऑलिव ऑयल (जैतून का तेल)',
+    slug: 'pomace-olive-oil',
+    category: 'oil',
+    displayOrder: 21,
+    shortDesc: 'High smoke-point olive oil ideal for everyday Indian cooking, roasting, sauteing, and shallow frying.',
+    description: 'Pure Pomace Olive Oil crafted for versatile Indian kitchens. With a naturally mild flavor and high smoke point, it handles everyday tadka, stir-frying, roasting, and grilling effortlessly while offering heart-friendly monounsaturated fats (MUFA).',
+    price: 750,
+    originalPrice: 920,
+    rating: 4.8,
+    reviewsCount: 142,
+    inStock: true,
+    featured: false,
+    bestSeller: false,
+    image: '/pure oil/Pomace Olive Oil.jpeg',
+    bottleImage: '/pure oil/Pomace Olive Oil.jpeg',
+    showcaseImage: '/pure oil/Pomace Olive Oil.jpeg',
+    additionalImages: ['/pure oil/Pomace Olive Oil.jpeg'],
+    volumes: [
+      { size: '1L (PET bottle)', price: 750, originalPrice: 920, packaging: 'PET bottle' },
+      { size: '500ml (PET bottle)', price: 395, originalPrice: 485, packaging: 'PET bottle' },
+      { size: '200ml (PET bottle)', price: 175, originalPrice: 220, packaging: 'PET bottle' },
+      { size: '2L (PET bottle)', price: 1460, originalPrice: 1790, packaging: 'PET bottle' },
+      { size: '5L (PET bottle)', price: 3550, originalPrice: 4350, packaging: 'PET bottle' }
+    ],
+    benefits: [
+      'High Smoke Point (~240°C): Ideal for Indian frying, roasting, and sauteing',
+      'Rich in Heart-Healthy Monounsaturated Fatty Acids (MUFA)',
+      'Mild, neutral taste that preserves authentic dish flavors',
+      'Zero cholesterol and zero trans fats'
+    ],
+    processHighlight: 'Carefully filtered Pomace Olive Oil suited for high-heat Indian cooking.',
+    smokePoint: '240°C',
+    nutritionalInfo: {
+      energy: '884 kcal / 100g',
+      fat: '100g',
+      saturatedFat: '14g',
+      mufa: '73g',
+      pufa: '11g',
+      cholesterol: '0mg',
+      vitamins: 'Natural Vitamin E'
+    },
+    extractionDetails: {
+      method: 'Olive Pomace Extraction',
+      temperature: 'Controlled Processing',
+      rpm: 'Standard Batch',
+      seedOrigin: 'Mediterranean Olive Groves',
+      pressType: 'Filtered Pomace Olive Oil'
+    },
+    labReportSummary: {
+      purity: '100% Pure Pomace Olive Oil',
+      adulteration: 'Negative for Mineral Oil & Foreign Fats',
+      argemone: 'Negative',
+      freeFattyAcid: '0.25%'
+    }
   }
 ];
 

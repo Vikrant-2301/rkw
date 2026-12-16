@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { SITE_CONFIG } from '@/config/site';
-import { FaInstagram, FaYoutube, FaPlay } from 'react-icons/fa';
+import { FaInstagram, FaYoutube, FaFacebook, FaPlay } from 'react-icons/fa';
 import { FiArrowRight, FiExternalLink, FiX } from 'react-icons/fi';
 
 export const SocialVideosSection: React.FC = () => {
@@ -12,7 +12,7 @@ export const SocialVideosSection: React.FC = () => {
   const [activeShortId, setActiveShortId] = useState<string | null>(null);
   const [activeShortTitle, setActiveShortTitle] = useState<string>('');
 
-  const { instagram, instagramHandle, youtube, youtubeHandle, mainStoryVideo, shorts } = SITE_CONFIG.social;
+  const { instagram, instagramHandle, youtube, youtubeHandle, facebook, mainStoryVideo, shorts } = SITE_CONFIG.social;
 
   return (
     <section className="py-16 sm:py-24 bg-[#FAF8F3] border-y border-[#E8E0D0]">
@@ -51,6 +51,17 @@ export const SocialVideosSection: React.FC = () => {
             >
               <FaYoutube className="w-4 h-4" />
               <span>YouTube ({youtubeHandle})</span>
+              <FiExternalLink className="w-3.5 h-3.5 opacity-80" />
+            </a>
+
+            <a
+              href={facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 px-5 py-3 rounded-full bg-[#1877F2] hover:bg-[#1465d1] text-white text-xs sm:text-sm font-semibold shadow-sm transition-all hover:-translate-y-0.5"
+            >
+              <FaFacebook className="w-4 h-4" />
+              <span>Facebook</span>
               <FiExternalLink className="w-3.5 h-3.5 opacity-80" />
             </a>
           </div>
